@@ -1,901 +1,451 @@
 <!DOCTYPE html>
-<html lang="vi" class="scroll-smooth">
+<html lang="vi" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đỗ Hữu Thiên | Portfolio Cơ Điện Tử</title>
-    <meta name="description" content="Portfolio của Đỗ Hữu Thiên - Kỹ sư Cơ Điện Tử, chuyên về Tự động hóa, AI và Robotics.">
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class', // Kích hoạt chế độ Dark Mode bằng class
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        primary: '#2563eb', // Blue-600
-                        secondary: '#475569', // Slate-600
-                        dark: '#0f172a', // Slate-900
-                    }
-                }
-            }
-        }
-    </script>
-    
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-
-    <!-- CSS Styles -->
-    <style>
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f1f1;
-        }
-        .dark ::-webkit-scrollbar-track {
-            background: #1e293b; /* Slate-800 */
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #888;
-            border-radius: 4px;
-        }
-        .dark ::-webkit-scrollbar-thumb {
-            background: #475569; /* Slate-600 */
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #555;
-        }
-
-        /* Glass Effect for Navbar */
-        .glass-effect {
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(10px);
-        }
-        .dark .glass-effect {
-            background: rgba(15, 23, 42, 0.9); /* Slate-900 with opacity */
-        }
-
-        /* Carousel Animation */
-        .carousel-slide {
-            transition: opacity 0.5s ease-in-out;
-        }
-
-        /* --- SCROLL REVEAL ANIMATIONS --- */
-        .reveal {
-            opacity: 0;
-            transition: all 1s cubic-bezier(0.5, 0, 0, 1);
-        }
-
-        .reveal.active {
-            opacity: 1;
-            transform: translate(0, 0) scale(1);
-        }
-
-        /* Animation Directions */
-        .fade-bottom {
-            transform: translateY(50px);
-        }
-
-        .fade-left {
-            transform: translateX(-50px);
-        }
-
-        .fade-right {
-            transform: translateX(50px);
-        }
-
-        .zoom-in {
-            transform: scale(0.9);
-        }
-
-        /* Delays for staggered effect */
-        .delay-100 { transition-delay: 0.1s; }
-        .delay-200 { transition-delay: 0.2s; }
-        .delay-300 { transition-delay: 0.3s; }
-        .delay-400 { transition-delay: 0.4s; }
-
-        /* --- PRELOADER --- */
-        #preloader {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 9999;
-            background-color: #ffffff;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transition: opacity 0.5s ease-out, visibility 0.5s ease-out;
-        }
-        .dark #preloader {
-            background-color: #0f172a;
-        }
-        .loader {
-            width: 48px;
-            height: 48px;
-            border: 5px solid #2563eb;
-            border-bottom-color: transparent;
-            border-radius: 50%;
-            display: inline-block;
-            box-sizing: border-box;
-            animation: rotation 1s linear infinite;
-        }
-        @keyframes rotation {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        #preloader.hide {
-            opacity: 0;
-            visibility: hidden;
-        }
-
-        /* Active Nav Link Style */
-        .nav-link.active {
-            color: #2563eb; /* Primary color */
-            font-weight: 700;
-        }
-        .dark .nav-link.active {
-            color: #60a5fa; /* Lighter blue for dark mode */
-        }
-    </style>
-
-    <!-- Script to prevent flash of wrong theme -->
-    <script>
-        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark')
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('color-scheme');
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (stored === 'light' || stored === 'dark') {
+          if (meta) meta.content = stored;
+          document.documentElement.classList.toggle('dark', stored === 'dark');
         } else {
-            document.documentElement.classList.remove('dark')
+          // Ocean Dark is the signature Space Calibration Lab default
+          document.documentElement.classList.add('dark');
         }
-    </script>
-</head>
-<body class="font-sans text-slate-800 bg-slate-50 dark:bg-slate-900 dark:text-slate-100 antialiased selection:bg-primary selection:text-white transition-colors duration-300">
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+  <title>Đỗ Hữu Thiên | Space Calibration Lab — Engineering Portfolio</title>
+  <meta name="description" content="Portfolio của Đỗ Hữu Thiên — Kỹ thuật Cơ Điện Tử, Tự động hóa, Calibration Manager và tối ưu quy trình theo concept Space Calibration Lab.">
 
-    <!-- PRELOADER -->
-    <div id="preloader">
-        <div class="flex flex-col items-center gap-4">
-            <span class="loader"></span>
-            <span class="text-primary font-bold text-lg animate-pulse">Loading...</span>
-        </div>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Design System -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Subtle atmospheric backdrop -->
+  <div class="space-backdrop" aria-hidden="true">
+    <div class="starfield"></div>
+  </div>
+
+  <!-- Navigation -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="brand" aria-label="Space Calibration Lab Home">
+        <span class="brand-mark" aria-hidden="true">HT</span>
+        <span class="brand-text">
+          <span class="brand-name" id="brand-name">Hữu Thiên</span>
+          <span class="brand-sub" id="brand-sub">SPACE CALIBRATION LAB</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#about" class="nav-link" data-i18n="nav.about">Giới thiệu</a>
+        <a href="#solutions" class="nav-link" data-i18n="nav.solutions">Giải pháp</a>
+        <a href="#projects" class="nav-link" data-i18n="nav.projects">Dự án</a>
+        <a href="#experience" class="nav-link" data-i18n="nav.experience">Kinh nghiệm</a>
+        <a href="#skills" class="nav-link" data-i18n="nav.skills">Kỹ năng</a>
+        <a href="#certifications" class="nav-link" data-i18n="nav.certifications">Chứng chỉ</a>
+        <a href="#contact" class="nav-link" data-i18n="nav.contact">Liên hệ</a>
+      </nav>
+
+      <div class="nav-controls">
+        <button type="button" class="lang-btn" id="lang-toggle" aria-label="Switch language between Vietnamese and English">
+          <i class="fas fa-globe" aria-hidden="true"></i>
+          <span id="lang-label">VI</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme">
+          <i class="fas fa-sun theme-icon-sun" aria-hidden="true"></i>
+          <i class="fas fa-moon theme-icon-moon" aria-hidden="true"></i>
+        </button>
+
+        <button type="button" class="icon-btn menu-toggle" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open navigation menu">
+          <i class="fas fa-bars" aria-hidden="true"></i>
+        </button>
+      </div>
     </div>
 
-    <!-- Navigation -->
-    <nav class="fixed w-full z-50 glass-effect border-b border-slate-200 dark:border-slate-800 transition-all duration-300" id="navbar">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16 items-center">
-                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="window.scrollTo(0,0)">
-                    <a href="#" class="text-2xl font-bold text-primary">Hữu Thiên</a>
-                </div>
-                
-                <!-- Desktop Menu -->
-                <div class="hidden md:flex items-center space-x-1">
-                    <a href="#about" class="nav-link px-4 py-2 text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary transition font-medium">Giới thiệu</a>
-                    <a href="#skills" class="nav-link px-4 py-2 text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary transition font-medium">Kỹ năng</a>
-                    <a href="#projects" class="nav-link px-4 py-2 text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary transition font-medium">Dự án</a>
-                    <a href="#awards" class="nav-link px-4 py-2 text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary transition font-medium">Thành tích</a>
-                    <a href="#contact" class="px-4 py-2 ml-4 bg-primary text-white rounded-lg hover:bg-blue-700 transition shadow-lg shadow-blue-500/30">Contact</a>
-                    
-                    <!-- Dark Mode Toggle Desktop -->
-                    <button id="theme-toggle-desktop" class="p-2 ml-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition focus:outline-none" aria-label="Toggle Dark Mode">
-                        <i class="fas fa-moon text-slate-600 dark:text-yellow-400 text-xl hidden dark:block"></i>
-                        <i class="fas fa-sun text-slate-600 dark:text-yellow-400 text-xl block dark:hidden"></i>
-                    </button>
-                </div>
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobile-menu">
+      <div class="container mobile-menu-links">
+        <a href="#about" class="nav-link" data-i18n="nav.about">Giới thiệu</a>
+        <a href="#solutions" class="nav-link" data-i18n="nav.solutions">Giải pháp</a>
+        <a href="#projects" class="nav-link" data-i18n="nav.projects">Dự án</a>
+        <a href="#experience" class="nav-link" data-i18n="nav.experience">Kinh nghiệm</a>
+        <a href="#skills" class="nav-link" data-i18n="nav.skills">Kỹ năng</a>
+        <a href="#certifications" class="nav-link" data-i18n="nav.certifications">Chứng chỉ</a>
+        <a href="#contact" class="nav-link" data-i18n="nav.contact">Liên hệ</a>
+      </div>
+    </div>
+  </header>
 
-                <!-- Mobile Controls -->
-                <div class="md:hidden flex items-center gap-4">
-                     <!-- Dark Mode Toggle Mobile -->
-                     <button id="theme-toggle-mobile" class="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition focus:outline-none" aria-label="Toggle Dark Mode">
-                        <i class="fas fa-moon text-slate-600 dark:text-yellow-400 text-xl hidden dark:block"></i>
-                        <i class="fas fa-sun text-slate-600 dark:text-yellow-400 text-xl block dark:hidden"></i>
-                    </button>
-
-                    <!-- Mobile Menu Button -->
-                    <button id="mobile-menu-btn" class="text-slate-600 dark:text-slate-300 hover:text-primary focus:outline-none p-2">
-                        <i class="fas fa-bars text-2xl"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Mobile Menu Panel -->
-        <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 absolute w-full top-16 left-0 shadow-xl z-40">
-            <div class="px-4 pt-2 pb-6 space-y-1 shadow-lg flex flex-col">
-                <a href="#about" class="block px-3 py-3 text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary hover:bg-slate-50 dark:hover:bg-slate-800 rounded-md font-medium">Giới thiệu</a>
-                <a href="#skills" class="block px-3 py-3 text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary hover:bg-slate-50 dark:hover:bg-slate-800 rounded-md font-medium">Kỹ năng</a>
-                <a href="#projects" class="block px-3 py-3 text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary hover:bg-slate-50 dark:hover:bg-slate-800 rounded-md font-medium">Dự án</a>
-                <a href="#awards" class="block px-3 py-3 text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary hover:bg-slate-50 dark:hover:bg-slate-800 rounded-md font-medium">Thành tích</a>
-                <a href="#contact" class="block px-3 py-3 text-primary font-bold bg-blue-50 dark:bg-slate-800 rounded-md mt-2">Liên hệ ngay</a>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Back to Top Button -->
-    <button id="back-to-top" class="fixed bottom-6 right-6 bg-primary text-white p-3 rounded-full shadow-lg opacity-0 invisible transition-all duration-300 hover:bg-blue-700 z-40" onclick="window.scrollTo(0,0)">
-        <i class="fas fa-arrow-up"></i>
-    </button>
-
+  <main id="main-content">
     <!-- Hero Section -->
-    <section id="home" class="scroll-mt-24 relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden bg-white dark:bg-slate-900 transition-colors duration-300">
-        <div class="absolute inset-0 -z-10">
-            <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-blue-100 dark:bg-blue-900/30 blur-3xl opacity-50"></div>
-            <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-purple-100 dark:bg-purple-900/30 blur-3xl opacity-50"></div>
+    <section id="home" class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="hero-eyebrow" id="hero-eyebrow">SECTOR 01 · SPACE CALIBRATION LAB</div>
+
+          <h1 class="hero-title">
+            <span class="hero-greeting" id="hero-greeting">Xin chào, tôi là</span>
+            <span id="hero-name">Đỗ Hữu Thiên</span>
+          </h1>
+
+          <p class="hero-role" id="hero-role">Kỹ thuật Cơ Điện Tử · Tự động hóa & Hiệu chuẩn</p>
+
+          <p class="hero-intro" id="hero-intro">
+            Sinh viên ngành Kỹ thuật Cơ Điện Tử tại UTC2, tập trung vào tối ưu hóa quy trình, thiết kế cơ khí chính xác, lập trình nhúng và ứng dụng AI/Robotics vào môi trường hiệu chuẩn và sản xuất.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#projects" class="btn btn-primary" id="hero-cta-projects">
+              <i class="fas fa-compass" aria-hidden="true"></i>
+              <span data-i18n="hero.ctaProjects">Xem dự án</span>
+            </a>
+            <button type="button" class="btn btn-secondary" id="hero-cta-cv">
+              <i class="fas fa-download" aria-hidden="true"></i>
+              <span data-i18n="hero.ctaCv">Tải CV</span>
+            </button>
+          </div>
+
+          <div class="hero-meta-row">
+            <div class="hero-socials">
+              <a href="https://www.linkedin.com/in/dhthiendp1/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="LinkedIn profile">
+                <i class="fab fa-linkedin-in" aria-hidden="true"></i>
+              </a>
+              <a href="mailto:dhthiendp1@gmail.com" class="social-link" aria-label="Send email">
+                <i class="fas fa-envelope" aria-hidden="true"></i>
+              </a>
+              <a href="https://github.com/dhthiendp1" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="GitHub profile">
+                <i class="fab fa-github" aria-hidden="true"></i>
+              </a>
+            </div>
+
+            <div class="hero-focus-chip">
+              <i class="fas fa-satellite" style="color: var(--accent-cyan-text);" aria-hidden="true"></i>
+              <div>
+                <span class="mono-label" id="hero-telemetry-role">Trọng tâm hiện tại</span>
+                <strong id="hero-current-focus">Micro Precision Calibration · Calibration Manager</strong>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse lg:flex-row items-center gap-12">
-            <div class="lg:w-1/2 text-center lg:text-left">
-                <div class="reveal fade-bottom inline-block px-3 py-1 mb-4 text-sm font-semibold text-blue-800 bg-blue-100 dark:bg-blue-900 dark:text-blue-300 rounded-full">
-                    <i class="fas fa-robot mr-2"></i>Kỹ Thuật Cơ Điện Tử & Tự Động Hóa
-                </div>
-                <h1 class="reveal fade-bottom delay-100 text-4xl lg:text-6xl font-bold text-dark dark:text-white mb-6 leading-tight">
-                    Xin chào, mình là <br>
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">Hữu Thiên</span>
-                </h1>
-                <p class="reveal fade-bottom delay-200 text-lg text-slate-600 dark:text-slate-300 mb-8 max-w-2xl mx-auto lg:mx-0">
-                    Sinh viên Cơ Điện Tử tại ĐH Giao Thông Vận Tải (UTC2). Đam mê thiết kế máy, lập trình nhúng, AI ứng dụng và tối ưu hóa quy trình sản xuất (Operational Excellence).
-                </p>
-                <div class="reveal fade-bottom delay-300 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                    <a href="#contact" class="px-8 py-3 bg-primary text-white rounded-full font-semibold hover:bg-blue-700 transition shadow-lg hover:shadow-xl transform hover:-translate-y-1">
-                        Liên hệ
-                    </a>
-                    <a href="#" onclick="alert('Tính năng tải CV đang được cập nhật!')" class="px-8 py-3 bg-white dark:bg-slate-800 text-slate-700 dark:text-white border border-slate-300 dark:border-slate-600 rounded-full font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition flex items-center justify-center gap-2">
-                        <i class="fas fa-download"></i> Tải CV
-                    </a>
-                </div>
-                
-                <div class="reveal fade-bottom delay-400 mt-8 flex justify-center lg:justify-start gap-6">
-                    <a href="https://linkedin.com/in/dhthiendp1" target="_blank" class="text-slate-400 dark:text-slate-500 hover:text-[#0077b5] dark:hover:text-[#0077b5] transition text-2xl"><i class="fab fa-linkedin"></i></a>
-                    <a href="mailto:dhthiendp1@gmail.com" class="text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-400 transition text-2xl"><i class="fas fa-envelope"></i></a>
-                    <a href="#" class="text-slate-400 dark:text-slate-500 hover:text-black dark:hover:text-white transition text-2xl"><i class="fab fa-github"></i></a>
-                </div>
-            </div>
-            
-            <div class="lg:w-1/2 flex justify-center relative reveal zoom-in delay-200">
-                <div class="relative w-64 h-64 sm:w-80 sm:h-80 lg:w-96 lg:h-96">
-                    <div class="absolute inset-0 bg-gradient-to-tr from-blue-600 to-purple-600 rounded-full opacity-20 animate-pulse"></div>
-                    
-                    <div class="absolute inset-2 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center overflow-hidden border-4 border-white dark:border-slate-700 shadow-2xl">
-                         <img src="assets/avatar.jpg" alt="Avatar Đỗ Hữu Thiên" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
-                         <div class="absolute inset-0 flex items-center justify-center bg-slate-200 dark:bg-slate-700 hidden">
-                             <i class="fas fa-user-graduate text-9xl text-slate-400 dark:text-slate-500"></i>
-                         </div>
-                    </div>
+        <!-- Hero Right: Orbital Calibration Rig + Optional Calibrate Signal -->
+        <div class="hero-visual-panel">
+          <div class="rig-top-bar">
+            <span class="rig-caption" id="rig-caption">ORBITAL CALIBRATION RIG · V1.0</span>
+            <button type="button" class="motion-btn" id="motion-toggle">
+              <i class="fas fa-pause" aria-hidden="true"></i>
+              <span id="motion-toggle-label">Tạm dừng chuyển động</span>
+            </button>
+          </div>
 
-                    <div class="absolute -bottom-4 -right-4 bg-white dark:bg-slate-800 p-4 rounded-xl shadow-lg border border-slate-100 dark:border-slate-700 animate-bounce" style="animation-duration: 3s;">
-                        <div class="flex items-center gap-3">
-                            <div class="bg-green-100 dark:bg-green-900/50 p-2 rounded-lg text-green-600 dark:text-green-400">
-                                <i class="fas fa-check-circle"></i>
-                            </div>
-                            <div>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">Vị Trí</p>
-                                <p class="font-bold text-dark dark:text-white">Thực tập sinh Kỹ thuật</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+          <div class="orbital-stage" id="orbital-stage" aria-label="Animated orbital calibration planet graphic">
+            <svg class="orbital-svg" viewBox="0 0 400 400" role="img" aria-hidden="true">
+              <defs>
+                <linearGradient id="orbitCyanViolet" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.9"/>
+                  <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.85"/>
+                </linearGradient>
+                <radialGradient id="planetHalo" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.28"/>
+                  <stop offset="65%" stop-color="#8b5cf6" stop-opacity="0.1"/>
+                  <stop offset="100%" stop-color="#040915" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+
+              <!-- Soft nebula glow -->
+              <circle cx="200" cy="200" r="170" fill="url(#planetHalo)"/>
+
+              <!-- Outer calibrated scale ring -->
+              <circle cx="200" cy="200" r="168" fill="none" stroke="rgba(148,197,255,0.22)" stroke-width="1"/>
+              <g id="tick-scale" class="spin-slow"></g>
+
+              <!-- Sweeping calibration arc -->
+              <path class="sweep-arc" d="M 200 32 A 168 168 0 0 1 346 116" fill="none" stroke="url(#orbitCyanViolet)" stroke-width="3" stroke-linecap="round"/>
+
+              <!-- Secondary dashed meridian ring -->
+              <circle cx="200" cy="200" r="134" fill="none" stroke="rgba(139,92,246,0.34)" stroke-width="1.2" stroke-dasharray="6 9" class="spin-reverse"/>
+
+              <!-- Tilted elliptical orbits -->
+              <g transform="rotate(-22 200 200)">
+                <ellipse cx="200" cy="200" rx="158" ry="58" fill="none" stroke="rgba(34,211,238,0.45)" stroke-width="1.4"/>
+              </g>
+              <g transform="rotate(28 200 200)">
+                <ellipse cx="200" cy="200" rx="146" ry="50" fill="none" stroke="rgba(139,92,246,0.38)" stroke-width="1.2"/>
+              </g>
+
+              <!-- Orbiting telemetry light nodes -->
+              <g class="orbit-node orbit-node-a">
+                <circle cx="200" cy="32" r="5" fill="#22d3ee"/>
+                <circle cx="200" cy="32" r="10" fill="rgba(34,211,238,0.25)"/>
+              </g>
+              <g class="orbit-node orbit-node-b">
+                <circle cx="334" cy="200" r="4" fill="#c4b5fd"/>
+                <circle cx="334" cy="200" r="8" fill="rgba(139,92,246,0.25)"/>
+              </g>
+
+              <!-- Coordinate crosshairs -->
+              <line x1="200" y1="14" x2="200" y2="52" stroke="rgba(34,211,238,0.55)" stroke-width="1.2"/>
+              <line x1="200" y1="348" x2="200" y2="386" stroke="rgba(34,211,238,0.55)" stroke-width="1.2"/>
+              <line x1="14" y1="200" x2="52" y2="200" stroke="rgba(34,211,238,0.55)" stroke-width="1.2"/>
+              <line x1="348" y1="200" x2="386" y2="200" stroke="rgba(34,211,238,0.55)" stroke-width="1.2"/>
+              <text x="200" y="10" text-anchor="middle" fill="rgba(148,197,255,0.7)" font-family="JetBrains Mono, monospace" font-size="9">000°</text>
+              <text x="200" y="398" text-anchor="middle" fill="rgba(148,197,255,0.7)" font-family="JetBrains Mono, monospace" font-size="9">180°</text>
+            </svg>
+
+            <!-- Central Planet Core (real portrait) -->
+            <div class="planet-avatar-core">
+              <img src="assets/avatar.jpg" alt="Đỗ Hữu Thiên" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid'">
+              <div class="planet-avatar-fallback" aria-hidden="true">
+                <i class="fas fa-user-astronaut"></i>
+              </div>
             </div>
+          </div>
+
+          <!-- Optional Calibrate Signal Mini-Interaction -->
+          <div class="signal-card" id="signal-lab">
+            <div class="signal-head">
+              <div class="signal-title-wrap">
+                <div class="signal-title">
+                  <i class="fas fa-wave-square" style="color: var(--accent-cyan-text);" aria-hidden="true"></i>
+                  <span id="signal-title">Calibrate Signal</span>
+                </div>
+                <p class="signal-subtitle" id="signal-subtitle">Tương tác tùy chọn — kéo thanh tinh chỉnh để đưa tín hiệu vào vùng chuẩn.</p>
+              </div>
+              <span class="signal-badge drifting" id="signal-status" role="status" aria-live="polite">DRIFT · LỆCH CHUẨN</span>
+            </div>
+
+            <div class="signal-scope" aria-hidden="true">
+              <svg viewBox="0 0 360 68" preserveAspectRatio="none">
+                <!-- Tolerance band -->
+                <rect x="0" y="22" width="360" height="24" fill="rgba(34,211,238,0.09)"/>
+                <line x1="0" y1="34" x2="360" y2="34" stroke="rgba(148,197,255,0.35)" stroke-width="1" stroke-dasharray="4 5"/>
+                <!-- Target reference waveform -->
+                <path id="signal-ref-path" fill="none" stroke="rgba(52,211,153,0.45)" stroke-width="1.5" stroke-dasharray="3 4"/>
+                <!-- Adjustable signal waveform -->
+                <path id="signal-live-path" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+
+            <div class="signal-controls">
+              <label for="signal-slider" class="sr-only" id="signal-slider-label">Độ lệch pha tín hiệu (Offset)</label>
+              <div class="signal-slider-row">
+                <input type="range" id="signal-slider" class="signal-slider" min="-1" max="1" step="0.01" value="0.42">
+                <span class="signal-readout" id="signal-readout">+0.42</span>
+              </div>
+              <div class="signal-footer">
+                <span id="signal-nominal">Vùng chuẩn: ±0.08</span>
+                <div class="signal-btn-group">
+                  <button type="button" class="btn btn-secondary btn-sm" id="signal-snap-btn">Căn chuẩn</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="signal-reset-btn">Đặt lại</button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
+      </div>
     </section>
 
-    <!-- About Section -->
-    <section id="about" class="scroll-mt-24 py-20 bg-slate-50 dark:bg-slate-800 transition-colors duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-16 reveal fade-bottom">
-                <h2 class="text-3xl font-bold text-dark dark:text-white">Mục Tiêu Nghề Nghiệp</h2>
-                <div class="w-20 h-1 bg-primary mx-auto mt-4 rounded-full"></div>
-            </div>
-
-            <div class="grid md:grid-cols-2 gap-8">
-                <div class="reveal fade-right bg-white dark:bg-slate-700 p-8 rounded-2xl border border-slate-100 dark:border-slate-600 hover:shadow-lg transition group">
-                    <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/50 rounded-lg flex items-center justify-center mb-6 group-hover:scale-110 transition">
-                        <i class="fas fa-hourglass-half text-blue-600 dark:text-blue-400 text-xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-dark dark:text-white mb-4">Ngắn Hạn (4-6 tháng)</h3>
-                    <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
-                        Áp dụng kiến thức về cơ khí, tự động hoá vào thực tế. Tập trung vào quy trình thiết kế sản phẩm, bóc tách khối lượng và quản lý vật tư sản phẩm. Hoàn thành tốt vai trò thực tập sinh và học hỏi quy trình công nghiệp.
-                    </p>
-                </div>
-
-                <div class="reveal fade-left bg-white dark:bg-slate-700 p-8 rounded-2xl border border-slate-100 dark:border-slate-600 hover:shadow-lg transition group">
-                    <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900/50 rounded-lg flex items-center justify-center mb-6 group-hover:scale-110 transition">
-                        <i class="fas fa-chart-line text-purple-600 dark:text-purple-400 text-xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-dark dark:text-white mb-4">Dài Hạn (1-5 năm)</h3>
-                    <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
-                        Phát triển chuyên sâu về thiết kế, phân tích sản phẩm cơ khí và tự động hoá. Hướng tới vị trí <strong>Kỹ sư OE (Operational Excellence)</strong> chủ chốt, chuyên tối ưu hóa quy trình, nâng cao hiệu suất, giảm lãng phí và tạo giá trị bền vững cho doanh nghiệp.
-                    </p>
-                </div>
-            </div>
+    <!-- About / Mission Brief -->
+    <section id="about" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" id="about-kicker">01 · MISSION BRIEF</span>
+          <h2 class="section-title" id="about-title">Giới thiệu & Định hướng</h2>
+          <p class="section-subtitle" id="about-subtitle"></p>
         </div>
+
+        <div class="bento-2" id="about-grid"></div>
+      </div>
     </section>
 
-    <!-- Skills Section -->
-    <section id="skills" class="scroll-mt-24 py-20 bg-white dark:bg-slate-900 transition-colors duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-16 reveal fade-bottom">
-                <h2 class="text-3xl font-bold text-dark dark:text-white">Kỹ Năng Chuyên Môn</h2>
-                <p class="text-slate-500 dark:text-slate-400 mt-4">Sự kết hợp giữa Cơ khí, Lập trình và Trí tuệ nhân tạo</p>
-            </div>
-
-            <div class="grid md:grid-cols-3 gap-8">
-                <div class="reveal fade-bottom delay-100 bg-slate-50 dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 transition-colors">
-                    <h3 class="text-lg font-bold text-dark dark:text-white mb-4 flex items-center gap-2">
-                        <i class="fas fa-drafting-compass text-primary"></i> Thiết kế & Gia công
-                    </h3>
-                    <div class="space-y-4">
-                        <div>
-                            <div class="flex justify-between text-sm mb-1 text-slate-700 dark:text-slate-300">
-                                <span>Inventor / SolidWorks</span>
-                                <span class="font-semibold">Good</span>
-                            </div>
-                            <div class="w-full bg-slate-200 dark:bg-slate-600 rounded-full h-2">
-                                <div class="bg-primary h-2 rounded-full" style="width: 80%"></div>
-                            </div>
-                        </div>
-                        <div>
-                            <div class="flex justify-between text-sm mb-1 text-slate-700 dark:text-slate-300">
-                                <span>AutoCAD</span>
-                                <span class="font-semibold">Good</span>
-                            </div>
-                            <div class="w-full bg-slate-200 dark:bg-slate-600 rounded-full h-2">
-                                <div class="bg-primary h-2 rounded-full" style="width: 80%"></div>
-                            </div>
-                        </div>
-                        <div>
-                            <div class="flex justify-between text-sm mb-1 text-slate-700 dark:text-slate-300">
-                                <span>Mastercam/InventorCAM</span>
-                                <span class="font-semibold">Good</span>
-                            </div>
-                            <div class="w-full bg-slate-200 dark:bg-slate-600 rounded-full h-2">
-                                <div class="bg-primary h-2 rounded-full" style="width: 80%"></div>
-                            </div>
-                            <p class="mt-4 text-sm text-slate-500 dark:text-slate-400">
-                                Thiết kế 3D các sản phẩm Sheet Metal. Lập trình NC, đồ gá trên Mastercam. Quản lý BOM vật tư.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="reveal fade-bottom delay-200 bg-slate-50 dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 transition-colors">
-                    <h3 class="text-lg font-bold text-dark dark:text-white mb-4 flex items-center gap-2">
-                        <i class="fas fa-code text-primary"></i> Lập trình
-                    </h3>
-                    <div class="flex flex-wrap gap-2">
-                        <span class="px-3 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full text-sm font-medium">Python</span>
-                        <span class="px-3 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full text-sm font-medium">C/C++</span>
-                        <span class="px-3 py-1 bg-orange-50 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded-full text-sm font-medium">STM32</span>
-                        <span class="px-3 py-1 bg-orange-50 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded-full text-sm font-medium">PLC Siemens</span>
-                        <span class="px-3 py-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-full text-sm font-medium">OpenCV</span>
-                        <span class="px-3 py-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-full text-sm font-medium">YOLO</span>
-                        <span class="px-3 py-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-full text-sm font-medium">PyTorch</span>
-                    </div>
-                    <p class="mt-4 text-sm text-slate-500 dark:text-slate-400">
-                        Có kinh nghiệm làm việc với vi điều khiển STM32-H750VBT6, TMSF28335 và lập trình PLC S7-1200/1500 (TIA Portal).
-                    </p>
-                </div>
-
-                <div class="reveal fade-bottom delay-300 bg-slate-50 dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 transition-colors">
-                    <h3 class="text-lg font-bold text-dark dark:text-white mb-4 flex items-center gap-2">
-                        <i class="fas fa-brain text-primary"></i> AI & Robotics
-                    </h3>
-                    <ul class="space-y-3 text-sm text-slate-600 dark:text-slate-300">
-                        <li class="flex items-start gap-2">
-                            <i class="fas fa-check text-green-500 mt-1"></i>
-                            <span>Ứng dụng AI tối ưu hóa quy trình sản xuất & vật liệu.</span>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <i class="fas fa-check text-green-500 mt-1"></i>
-                            <span>TM Flow (Cobot TEMAS) tích hợp xử lý ảnh.</span>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <i class="fas fa-check text-green-500 mt-1"></i>
-                            <span>Robot Studio ABB (Lập trình quỹ đạo).</span>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <i class="fas fa-check text-green-500 mt-1"></i>
-                            <span>Tiếng Anh B2 (Đọc hiểu tài liệu kỹ thuật).</span>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <i class="fas fa-check text-green-500 mt-1"></i>
-                            <span>Lập trình và đào tạo hệ thống Machine Learning sử dụng kỹ thuật Deep Learning.</span>
-                        </li>
-                    </ul>
-                </div>
-            </div>
+    <!-- Micro Precision Calibration & Calibration Manager Solutions -->
+    <section id="solutions" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" id="solutions-kicker">02 · MICRO PRECISION CALIBRATION</span>
+          <h2 class="section-title" id="solutions-title">Calibration Manager & Giải pháp tối ưu</h2>
+          <p class="section-subtitle" id="solutions-subtitle"></p>
         </div>
+
+        <div class="privacy-banner" role="note">
+          <i class="fas fa-shield-alt" aria-hidden="true"></i>
+          <span id="solutions-privacy-note"></span>
+        </div>
+
+        <div class="bento-3" id="solutions-grid"></div>
+      </div>
     </section>
 
-    <!-- Projects Section -->
-    <section id="projects" class="scroll-mt-24 py-20 bg-slate-50 dark:bg-slate-800 transition-colors duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row justify-between items-end mb-12 reveal fade-bottom">
-                <div>
-                    <h2 class="text-3xl font-bold text-dark dark:text-white">Dự Án Nổi Bật</h2>
-                    <p class="text-slate-500 dark:text-slate-400 mt-2">Các dự án thực tế và nghiên cứu khoa học</p>
-                </div>
-            </div>
-
-            <div class="space-y-12">
-                <!-- Project 1 with CAROUSEL -->
-                <div class="flex flex-col lg:flex-row gap-8 items-start border-b border-slate-200 dark:border-slate-700 pb-12 reveal fade-left">
-                    <div class="lg:w-5/12 w-full bg-white dark:bg-slate-900 h-80 rounded-xl relative overflow-hidden group shadow-md border border-slate-100 dark:border-slate-600" id="carousel-mta">
-                        <div class="carousel-slide absolute inset-0 opacity-100 z-10 w-full h-full">
-                            <img src="assets/project1_1.jpg" alt="MTA Slide 1" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/600x400?text=MTA+Challenge+1'">
-                        </div>
-                        <div class="carousel-slide absolute inset-0 opacity-0 z-0 w-full h-full">
-                            <img src="assets/project1_2.jpg" alt="MTA Slide 2" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/600x400?text=MTA+Challenge+2'">
-                        </div>
-                        <div class="carousel-slide absolute inset-0 opacity-0 z-0 w-full h-full">
-                            <img src="assets/project1_3.jpg" alt="MTA Slide 3" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/600x400?text=MTA+Challenge+3'">
-                        </div>
-
-                        <div class="absolute bottom-4 left-4 z-20">
-                             <span class="bg-yellow-500 text-white text-xs font-bold px-2 py-1 rounded shadow">Á Quân</span>
-                        </div>
-
-                        <button class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/30 hover:bg-black/50 text-white rounded-full p-2 z-20 transition" onclick="prevSlide('carousel-mta')">
-                            <i class="fas fa-chevron-left"></i>
-                        </button>
-                        <button class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/30 hover:bg-black/50 text-white rounded-full p-2 z-20 transition" onclick="nextSlide('carousel-mta')">
-                            <i class="fas fa-chevron-right"></i>
-                        </button>
-                    </div>
-
-                    <div class="lg:w-7/12 w-full">
-                        <div class="flex justify-between items-start">
-                            <h3 class="text-2xl font-bold text-dark dark:text-white">MTA Challenge | Smart Factory Solution</h3>
-                        </div>
-                        <p class="text-primary font-medium mb-4">Cuộc thi MTA Challenge - Informa Markets</p>
-                        <p class="text-slate-600 dark:text-slate-300 mb-6">
-                            Giải pháp nhà máy thông minh ứng dụng AI và Cobot để phân loại, kiểm tra lỗi sản phẩm cơ khí tự động trên dây chuyền.
-                        </p>
-                        
-                        <div class="bg-white dark:bg-slate-700 p-4 rounded-lg border border-slate-100 dark:border-slate-600 mb-6">
-                            <h4 class="font-semibold text-sm mb-2 text-dark dark:text-white">Nhiệm vụ chính:</h4>
-                            <ul class="list-disc list-inside text-sm text-slate-600 dark:text-slate-300 space-y-1">
-                                <li>Lập trình điều khiển Techman AI Cobot, tích hợp xử lý ảnh trên TM Flow.</li>
-                                <li>Thiết lập logic an toàn giữa người và máy.</li>
-                                <li>Kiểm soát chất lượng sản phẩm bằng Master Vision.</li>
-                                <li>Ứng dụng SmartLabel/SmartBin Cloud trong quản lý kho bãi thông minh.</li>
-                            </ul>
-                        </div>
-
-                        <div class="flex flex-wrap gap-2">
-                            <span class="px-3 py-1 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 rounded-full text-xs bg-white dark:bg-slate-700">AI Cobot</span>
-                            <span class="px-3 py-1 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 rounded-full text-xs bg-white dark:bg-slate-700">Computer Vision</span>
-                            <span class="px-3 py-1 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 rounded-full text-xs bg-white dark:bg-slate-700">TM Flow</span>
-                            <span class="px-3 py-1 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 rounded-full text-xs bg-white dark:bg-slate-700">SFL Smart-Factory-Logistics</span>
-                            <span class="px-3 py-1 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 rounded-full text-xs bg-white dark:bg-slate-700">LLM Last-Mille-Managementnt</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Project 2 with CAROUSEL -->
-                <div class="flex flex-col lg:flex-row gap-8 items-start reveal fade-right">
-                    
-                    <!-- Carousel Container for Robot Project -->
-                    <div class="lg:w-5/12 w-full bg-white dark:bg-slate-900 h-80 rounded-xl relative overflow-hidden group shadow-md border border-slate-100 dark:border-slate-600" id="carousel-robot">
-                        <!-- Slide 1 -->
-                        <div class="carousel-slide absolute inset-0 opacity-100 z-10 w-full h-full">
-                            <img src="assets/project2_1.jpg" alt="Robot Slide 1" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/600x400?text=Robot+Arm+1'">
-                        </div>
-                        <!-- Slide 2 -->
-                        <div class="carousel-slide absolute inset-0 opacity-0 z-0 w-full h-full">
-                            <img src="assets/project2_2.jpg" alt="Robot Slide 2" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/600x400?text=Robot+Arm+2'">
-                        </div>
-                        <!-- Slide 3 -->
-                        <div class="carousel-slide absolute inset-0 opacity-0 z-0 w-full h-full">
-                            <img src="assets/project2_3.jpg" alt="Robot Slide 3" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/600x400?text=Robot+Arm+3'">
-                        </div>
-
-                        <!-- Badge -->
-                        <div class="absolute bottom-4 left-4 z-20">
-                             <span class="bg-blue-500 text-white text-xs font-bold px-2 py-1 rounded shadow">Giải Khuyến Khích</span>
-                        </div>
-
-                        <!-- Carousel Controls -->
-                        <button class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/30 hover:bg-black/50 text-white rounded-full p-2 z-20 transition" onclick="prevSlide('carousel-robot')">
-                            <i class="fas fa-chevron-left"></i>
-                        </button>
-                        <button class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/30 hover:bg-black/50 text-white rounded-full p-2 z-20 transition" onclick="nextSlide('carousel-robot')">
-                            <i class="fas fa-chevron-right"></i>
-                        </button>
-                    </div>
-
-                    <div class="lg:w-7/12 w-full">
-                        <h3 class="text-2xl font-bold text-dark dark:text-white">Nghiên cứu khoa học: Cánh tay robot 4 bậc tự do</h3>
-                        <p class="text-slate-600 dark:text-slate-300 mb-6">
-                            Thiết kế và chế tạo mô hình cánh tay robot hoạt động trong môi trường metal welding, tối ưu hóa chi phí nhưng vẫn đảm bảo độ chính xác động học.
-                        </p>
-
-                        <div class="bg-white dark:bg-slate-700 p-4 rounded-lg border border-slate-100 dark:border-slate-600 mb-6">
-                            <h4 class="font-semibold text-sm mb-2 text-dark dark:text-white">Nhiệm vụ chính:</h4>
-                            <ul class="list-disc list-inside text-sm text-slate-600 dark:text-slate-300 space-y-1">
-                                <li>Thiết kế 3D toàn bộ hệ thống trên Inventor.</li>
-                                <li>Tính toán động học và lựa chọn động cơ tối ưu.</li>
-                                <li>Mô phỏng chuyển động thực tế bằng Matlab/Simulink.</li>
-                            </ul>
-                        </div>
-
-                        <div class="flex flex-wrap gap-2">
-                            <span class="px-3 py-1 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 rounded-full text-xs bg-white dark:bg-slate-700">Inventor</span>
-                            <span class="px-3 py-1 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 rounded-full text-xs bg-white dark:bg-slate-700">Matlab/Simulink</span>
-                            <span class="px-3 py-1 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 rounded-full text-xs bg-white dark:bg-slate-700">Robot Kinematics</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <!-- Projects -->
+    <section id="projects" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" id="projects-kicker">03 · ENGINEERING ARCHIVE</span>
+          <h2 class="section-title" id="projects-title">Dự án tiêu biểu</h2>
+          <p class="section-subtitle" id="projects-subtitle"></p>
         </div>
+
+        <div class="projects-stack" id="projects-stack"></div>
+      </div>
     </section>
 
-    <!-- Awards & Education Section -->
-    <section id="awards" class="scroll-mt-24 py-20 bg-white dark:bg-slate-900 transition-colors duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid lg:grid-cols-2 gap-12">
-                <!-- Education -->
-                <div class="reveal fade-right">
-                    <h2 class="text-2xl font-bold text-dark dark:text-white mb-8 flex items-center gap-3">
-                        <span class="w-8 h-8 bg-blue-100 dark:bg-blue-900/50 rounded text-blue-600 dark:text-blue-400 flex items-center justify-center text-sm"><i class="fas fa-graduation-cap"></i></span>
-                        Học Vấn
-                    </h2>
-                    <div class="relative pl-8 border-l-2 border-slate-200 dark:border-slate-700 space-y-8">
-                        <div class="relative">
-                            <div class="absolute -left-[41px] bg-white dark:bg-slate-800 border-2 border-primary w-5 h-5 rounded-full"></div>
-                            <span class="text-sm text-slate-500 dark:text-slate-400">2021 - 2026</span>
-                            <h3 class="text-lg font-bold text-dark dark:text-white mt-1">Kỹ sư kỹ thuật Cơ Điện Tử</h3>
-							<h3 class="text-lg font-bold text-dark dark:text-white mt-1">GPA: 3.2/4</h3>
-                            <p class="text-primary font-medium">Trường ĐH Giao Thông Vận Tải - Phân hiệu TP.HCM</p>
-                            <p class="text-slate-600 dark:text-slate-300 mt-2 text-sm">Tập trung nghiên cứu về Tự động hóa, Thiết kế máy và Lập trình nhúng.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Awards -->
-                <div class="reveal fade-left">
-                    <h2 class="text-2xl font-bold text-dark dark:text-white mb-8 flex items-center gap-3">
-                        <span class="w-8 h-8 bg-yellow-100 dark:bg-yellow-900/50 rounded text-yellow-600 dark:text-yellow-400 flex items-center justify-center text-sm"><i class="fas fa-trophy"></i></span>
-                        Giải Thưởng & Thành Tích
-                    </h2>
-                    
-                    <!-- Awards with Images Support -->
-                    <div class="space-y-4">
-                        <!-- Award 1 -->
-                        <div class="flex gap-4 items-start p-4 bg-slate-50 dark:bg-slate-800 rounded-lg shadow-sm border border-slate-100 dark:border-slate-700 hover:shadow-md transition">
-                             <div class="w-24 h-24 flex-shrink-0 bg-white dark:bg-slate-600 rounded-md overflow-hidden border border-slate-200 dark:border-slate-600">
-                                <img src="assets/award1.jpg" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/150?text=IMG'">
-                             </div>
-                            <div>
-                                <h4 class="font-bold text-dark dark:text-white">Giải Nhì Olympic Cơ Học Toàn Quốc</h4>
-                                <p class="text-sm text-slate-500 dark:text-slate-400 mb-1">Môn: Ứng dụng tin học trong chi tiết máy (04/2025)</p>
-                                <span class="text-xs font-semibold text-yellow-600 bg-yellow-50 dark:bg-yellow-900/30 dark:text-yellow-400 px-2 py-1 rounded border border-yellow-100 dark:border-yellow-900/50">
-                                    <i class="fas fa-medal mr-1"></i>Huy chương Bạc
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Award 2 -->
-                        <div class="flex gap-4 items-start p-4 bg-slate-50 dark:bg-slate-800 rounded-lg shadow-sm border border-slate-100 dark:border-slate-700 hover:shadow-md transition">
-                             <div class="w-24 h-24 flex-shrink-0 bg-white dark:bg-slate-600 rounded-md overflow-hidden border border-slate-200 dark:border-slate-600">
-                                <img src="assets/award2.jpg" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/150?text=IMG'">
-                             </div>
-                            <div>
-                                <h4 class="font-bold text-dark dark:text-white">Giải Nhì cuộc thi MTA Challenge</h4>
-                                <p class="text-sm text-slate-500 dark:text-slate-400 mb-1">07/2024</p>
-                                 <span class="text-xs font-semibold text-sky-600 dark:text-sky-400 bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded border border-slate-200 dark:border-slate-600">
-                                    <i class="fas fa-medal mr-1"></i>Giải Nhì
-                                </span>
-                            </div>
-                        </div>
-
-                         <!-- Award 3 -->
-                         <div class="flex gap-4 items-start p-4 bg-slate-50 dark:bg-slate-800 rounded-lg shadow-sm border border-slate-100 dark:border-slate-700 hover:shadow-md transition">
-                            <div class="w-24 h-24 flex-shrink-0 bg-white dark:bg-slate-600 rounded-md overflow-hidden border border-slate-200 dark:border-slate-600">
-                               <img src="assets/award3.jpg" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/150?text=IMG'">
-                            </div>
-                           <div>
-                               <h4 class="font-bold text-dark dark:text-white">Giải Nhì "Ứng Dụng Tin Học Trong Chi Tiết Máy"</h4>
-                               <p class="text-sm text-slate-500 dark:text-slate-400 mb-1">04/2024</p>
-                                <span class="text-xs font-semibold text-sky-600 dark:text-sky-400 bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded border border-slate-200 dark:border-slate-600">
-                                   <i class="fas fa-medal mr-1"></i>Giải Nhì
-                               </span>
-                           </div>
-                       </div>
-
-                        <!-- Award 4 -->
-                        <div class="flex gap-4 items-start p-4 bg-slate-50 dark:bg-slate-800 rounded-lg shadow-sm border border-slate-100 dark:border-slate-700 hover:shadow-md transition">
-                             <div class="w-24 h-24 flex-shrink-0 bg-white dark:bg-slate-600 rounded-md overflow-hidden border border-slate-200 dark:border-slate-600">
-                                <img src="assets/award4.jpg" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/150?text=IMG'">
-                             </div>
-                            <div>
-                                <h4 class="font-bold text-dark dark:text-white">Giải Nhất Thiết kế 3D Truyền Động Cơ Khí</h4>
-                                <p class="text-sm text-slate-500 dark:text-slate-400 mb-1">10/2023</p>
-                                <span class="text-xs font-semibold text-yellow-600 bg-yellow-50 dark:bg-yellow-900/30 dark:text-yellow-400 px-2 py-1 rounded border border-yellow-100 dark:border-yellow-900/50">
-                                    <i class="fas fa-trophy mr-1"></i>Giải Nhất
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Certificates Grid -->
-            <div class="mt-16 reveal fade-bottom delay-300">
-                 <h2 class="text-2xl font-bold text-dark dark:text-white mb-8 flex items-center gap-3">
-                    <span class="w-8 h-8 bg-green-100 dark:bg-green-900/50 rounded text-green-600 dark:text-green-400 flex items-center justify-center text-sm"><i class="fas fa-certificate"></i></span>
-                    Chứng Chỉ
-                </h2>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded-lg border border-slate-200 dark:border-slate-700 text-center hover:border-primary dark:hover:border-primary transition cursor-default group">
-                        <i class="fab fa-google text-2xl text-slate-400 dark:text-slate-500 mb-2 group-hover:text-primary transition"></i>
-                        <div class="font-semibold text-sm text-dark dark:text-white">Gemini Certified Student</div>
-                        <div class="text-xs text-slate-500 dark:text-slate-400">Google - 12/2025</div>
-                    </div>
-                    <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded-lg border border-slate-200 dark:border-slate-700 text-center hover:border-primary dark:hover:border-primary transition cursor-default group">
-                        <i class="fab fa-google text-2xl text-slate-400 dark:text-slate-500 mb-2 group-hover:text-primary transition"></i>
-                        <div class="font-semibold text-sm text-dark dark:text-white">Gemini Certified Educator</div>
-                        <div class="text-xs text-slate-500 dark:text-slate-400">Google - 12/2025</div>
-                    </div>
-                    <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded-lg border border-slate-200 dark:border-slate-700 text-center hover:border-primary dark:hover:border-primary transition cursor-default group">
-                        <i class="fas fa-file-powerpoint text-2xl text-orange-500 mb-2"></i>
-                        <div class="font-semibold text-sm text-dark dark:text-white">Ultimate PowerPoint</div>
-                        <div class="text-xs text-slate-500 dark:text-slate-400">Gitiho - 03/2023</div>
-                    </div>
-                    <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded-lg border border-slate-200 dark:border-slate-700 text-center hover:border-primary dark:hover:border-primary transition cursor-default group">
-                        <i class="fas fa-layer-group text-2xl text-blue-400 mb-2"></i>
-                        <div class="font-semibold text-sm text-dark dark:text-white">AutoCad Designing</div>
-                        <div class="text-xs text-slate-500 dark:text-slate-400">UTC2 - 04/2022</div>
-                    </div>
-                </div>
-            </div>
+    <!-- Experience & Education -->
+    <section id="experience" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" id="experience-kicker">04 · FLIGHT LOG</span>
+          <h2 class="section-title" id="experience-title">Kinh nghiệm & Học vấn</h2>
+          <p class="section-subtitle" id="experience-subtitle"></p>
         </div>
+
+        <div class="bento-2">
+          <div class="surface-card bento-card">
+            <h3 class="card-title" style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+              <i class="fas fa-briefcase" style="color:var(--accent-cyan-text);" aria-hidden="true"></i>
+              <span id="exp-heading">Kinh nghiệm làm việc</span>
+            </h3>
+            <div class="timeline" id="experience-timeline"></div>
+          </div>
+
+          <div class="surface-card bento-card">
+            <h3 class="card-title" style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+              <i class="fas fa-graduation-cap" style="color:var(--accent-nebula-text);" aria-hidden="true"></i>
+              <span id="edu-heading">Học vấn</span>
+            </h3>
+            <div class="timeline" id="education-timeline"></div>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- Footer -->
-    <footer id="contact" class="scroll-mt-24 bg-dark dark:bg-slate-950 text-white py-12 transition-colors duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid md:grid-cols-2 gap-12 items-center">
-                <div class="reveal fade-right">
-                    <h2 class="text-3xl font-bold mb-4">CONTACT</h2>
-                    <p class="text-slate-400 mb-6">
-                    </p>
-                    <div class="space-y-4">
-                        <div class="flex items-center gap-3">
-                            <i class="fas fa-envelope text-primary w-6"></i>
-                            <span>dhthiendp1@gmail.com</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <i class="fas fa-phone text-primary w-6"></i>                          
-							<span>0373959***</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <i class="fas fa-map-marker-alt text-primary w-6"></i>
-                            <span>TP. Hồ Chí Minh</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="flex flex-col items-start md:items-end reveal fade-left">
-                    <div class="flex gap-4 mb-6">
-                         <a href="https://linkedin.com/in/dhthiendp1" target="_blank" class="w-12 h-12 bg-slate-800 dark:bg-slate-800 rounded-full flex items-center justify-center hover:bg-primary transition duration-300">
-                            <i class="fab fa-linkedin-in text-xl"></i>
-                        </a>
-                        <a href="mailto:dhthiendp1@gmail.com" class="w-12 h-12 bg-slate-800 dark:bg-slate-800 rounded-full flex items-center justify-center hover:bg-red-500 transition duration-300">
-                            <i class="fas fa-envelope text-xl"></i>
-                        </a>
-                    </div>
-                    <p class="text-slate-500 text-sm">© 2025 All rights reserved.</p>
-                </div>
-            </div>
+    <!-- Skills -->
+    <section id="skills" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" id="skills-kicker">05 · INSTRUMENTATION</span>
+          <h2 class="section-title" id="skills-title">Kỹ năng chuyên môn</h2>
+          <p class="section-subtitle" id="skills-subtitle"></p>
         </div>
-    </footer>
 
-    <!-- Scripts -->
-    <script>
-        // --- PRELOADER LOGIC ---
-        function hidePreloader() {
-            const preloader = document.getElementById("preloader");
-            if (preloader && !preloader.classList.contains("hide")) {
-                preloader.classList.add("hide");
-                setTimeout(() => {
-                    preloader.style.display = "none";
-                }, 500); // Wait for transition to finish
-            }
-        }
+        <div class="bento-3" id="skills-grid"></div>
+      </div>
+    </section>
 
-        // Cách 1: Tắt ngay khi tải xong tài nguyên
-        window.addEventListener("load", hidePreloader);
+    <!-- Certifications, Awards & Lab Gallery -->
+    <section id="certifications" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" id="certs-kicker">06 · VERIFIED RECORDS</span>
+          <h2 class="section-title" id="certs-title">Chứng chỉ & Giải thưởng</h2>
+          <p class="section-subtitle" id="certs-subtitle"></p>
+        </div>
 
-        // Cách 2 (Mới): Tự động tắt sau tối đa 1 giây nếu mạng chậm hoặc ảnh nặng
-        // Giúp người dùng không phải đợi quá lâu
-        setTimeout(hidePreloader, 1000);
+        <h3 class="card-title" id="awards-heading" style="margin-bottom:16px;">Giải thưởng & Thành tích</h3>
+        <div class="award-grid" id="awards-grid" style="margin-bottom:36px;"></div>
 
-        // --- DARK MODE LOGIC ---
-        const themeToggleDesktop = document.getElementById('theme-toggle-desktop');
-        const themeToggleMobile = document.getElementById('theme-toggle-mobile');
+        <h3 class="card-title" id="certs-heading" style="margin-bottom:16px;">Chứng chỉ</h3>
+        <div class="cert-grid" id="certs-grid" style="margin-bottom:36px;"></div>
 
-        function toggleTheme() {
-            if (document.documentElement.classList.contains('dark')) {
-                document.documentElement.classList.remove('dark');
-                localStorage.theme = 'light';
-            } else {
-                document.documentElement.classList.add('dark');
-                localStorage.theme = 'dark';
-            }
-        }
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:14px;">
+          <h3 class="card-title" id="gallery-heading" style="margin:0;">Gallery ảnh làm việc & chứng chỉ thực tế</h3>
+          <span class="tag-subtle" id="gallery-note"></span>
+        </div>
+        <div class="gallery-grid" id="gallery-grid"></div>
+      </div>
+    </section>
+  </main>
 
-        if (themeToggleDesktop) {
-            themeToggleDesktop.addEventListener('click', toggleTheme);
-        }
-        if (themeToggleMobile) {
-            themeToggleMobile.addEventListener('click', toggleTheme);
-        }
+  <!-- Contact Footer -->
+  <footer id="contact" class="contact-section">
+    <div class="container">
+      <div class="surface-card contact-card">
+        <div>
+          <span class="section-kicker" id="contact-kicker">07 · COMMS LINK</span>
+          <h2 class="section-title" id="contact-title" style="margin-top:8px;">Liên hệ</h2>
+          <p class="section-subtitle" id="contact-subtitle" style="margin-top:10px;"></p>
 
-        // --- MENU LOGIC ---
-        const btn = document.getElementById('mobile-menu-btn');
-        const menu = document.getElementById('mobile-menu');
+          <div class="contact-info-list" id="contact-info-list"></div>
+        </div>
 
-        if (btn && menu) {
-            btn.addEventListener('click', () => {
-                menu.classList.toggle('hidden');
-            });
-            
-            // Close menu when clicking a link
-            const links = menu.querySelectorAll('a');
-            links.forEach(link => {
-                link.addEventListener('click', () => {
-                    menu.classList.add('hidden');
-                });
-            });
-        }
+        <div class="contact-actions">
+          <div class="hero-socials">
+            <a href="https://www.linkedin.com/in/dhthiendp1/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="LinkedIn">
+              <i class="fab fa-linkedin-in" aria-hidden="true"></i>
+            </a>
+            <a href="mailto:dhthiendp1@gmail.com" class="social-link" aria-label="Email">
+              <i class="fas fa-envelope" aria-hidden="true"></i>
+            </a>
+            <a href="https://github.com/dhthiendp1" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="GitHub">
+              <i class="fab fa-github" aria-hidden="true"></i>
+            </a>
+          </div>
+          <a href="#home" class="btn btn-secondary btn-sm">
+            <i class="fas fa-arrow-up" aria-hidden="true"></i>
+            <span>Back to top</span>
+          </a>
+        </div>
+      </div>
 
-        // --- NAVBAR BLUR & BACK TO TOP & SCROLL SPY ---
-        const navbar = document.getElementById('navbar');
-        const backToTopBtn = document.getElementById('back-to-top');
-        const sections = document.querySelectorAll('section');
-        const navLinks = document.querySelectorAll('.nav-link');
+      <div class="footer-bottom">
+        <span id="footer-copyright">© 2026 Đỗ Hữu Thiên · Space Calibration Lab</span>
+        <span class="tag-subtle">GitHub Pages · Vanilla HTML / CSS / JS</span>
+      </div>
+    </div>
+  </footer>
 
-        window.addEventListener('scroll', () => {
-            // Navbar Blur
-            if (window.scrollY > 20) {
-                navbar.classList.add('shadow-md');
-            } else {
-                navbar.classList.remove('shadow-md');
-            }
+  <!-- Back to top -->
+  <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">
+    <i class="fas fa-arrow-up" aria-hidden="true"></i>
+  </button>
 
-            // Back to Top Button
-            if (window.scrollY > 300) {
-                backToTopBtn.classList.remove('opacity-0', 'invisible');
-            } else {
-                backToTopBtn.classList.add('opacity-0', 'invisible');
-            }
+  <!-- Native Lightbox Dialog -->
+  <dialog class="lightbox-dialog" id="lightbox-dialog" aria-labelledby="lightbox-title">
+    <div class="lightbox-header">
+      <p class="lightbox-title" id="lightbox-title">Image preview</p>
+      <button type="button" class="btn btn-secondary btn-sm" id="lightbox-close-btn">
+        <i class="fas fa-times" aria-hidden="true"></i>
+        <span id="lightbox-close-label">Đóng</span>
+      </button>
+    </div>
+    <div class="lightbox-media">
+      <img id="lightbox-img" src="" alt="">
+    </div>
+    <div class="lightbox-footer">
+      <span id="lightbox-counter">1 / 1</span>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-secondary btn-sm" id="lightbox-prev-btn">
+          <i class="fas fa-chevron-left" aria-hidden="true"></i>
+          <span id="lightbox-prev-label">Ảnh trước</span>
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="lightbox-next-btn">
+          <span id="lightbox-next-label">Ảnh sau</span>
+          <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </dialog>
 
-            // Scroll Spy (Active Link)
-            let current = '';
-            sections.forEach(section => {
-                const sectionTop = section.offsetTop;
-                const sectionHeight = section.clientHeight;
-                if (pageYOffset >= (sectionTop - 200)) {
-                    current = section.getAttribute('id');
-                }
-            });
-
-            navLinks.forEach(link => {
-                link.classList.remove('active');
-                if (link.getAttribute('href').includes(current)) {
-                    link.classList.add('active');
-                }
-            });
-        });
-
-        // --- CAROUSEL LOGIC ---
-        function setupCarousel(id, interval = 2000) {
-            const container = document.getElementById(id);
-            if (!container) return;
-
-            const slides = container.querySelectorAll('.carousel-slide');
-            let currentIndex = 0;
-            let slideInterval;
-            let startX = 0; // for swipe
-
-            function showSlide(index) {
-                slides.forEach((slide, i) => {
-                    slide.style.opacity = i === index ? '1' : '0';
-                    slide.style.zIndex = i === index ? '10' : '0';
-                });
-            }
-
-            function nextSlide() {
-                currentIndex = (currentIndex + 1) % slides.length;
-                showSlide(currentIndex);
-            }
-
-            function prevSlide() {
-                currentIndex = (currentIndex - 1 + slides.length) % slides.length;
-                showSlide(currentIndex);
-            }
-
-            // Public functions for buttons
-            window.nextSlide = function(carouselId) {
-                if(carouselId === id) {
-                    nextSlide();
-                    resetTimer();
-                }
-            };
-
-            window.prevSlide = function(carouselId) {
-                if(carouselId === id) {
-                    prevSlide();
-                    resetTimer();
-                }
-            };
-
-            function startTimer() {
-                slideInterval = setInterval(nextSlide, interval);
-            }
-
-            function resetTimer() {
-                clearInterval(slideInterval);
-                startTimer();
-            }
-
-            // Swipe logic
-            container.addEventListener('touchstart', e => {
-                startX = e.changedTouches[0].screenX;
-            });
-
-            container.addEventListener('touchend', e => {
-                const endX = e.changedTouches[0].screenX;
-                if (startX - endX > 50) {
-                    nextSlide();
-                    resetTimer();
-                } else if (endX - startX > 50) {
-                    prevSlide();
-                    resetTimer();
-                }
-            });
-
-            // Init
-            showSlide(0);
-            startTimer();
-        }
-
-        // --- SCROLL ANIMATION OBSERVER ---
-        // Creates the scroll-triggered animations
-        const observerOptions = {
-            root: null,
-            rootMargin: '0px',
-            threshold: 0.1 // Trigger when 10% of element is visible
-        };
-
-        const observer = new IntersectionObserver((entries, observer) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('active');
-                    observer.unobserve(entry.target); // Only animate once
-                }
-            });
-        }, observerOptions);
-
-        document.addEventListener('DOMContentLoaded', () => {
-            // Setup carousels
-            setupCarousel('carousel-mta', 2000);   
-            setupCarousel('carousel-robot', 2500); 
-
-            // Setup scroll observer
-            const revealElements = document.querySelectorAll('.reveal');
-            revealElements.forEach(el => {
-                observer.observe(el);
-            });
-        });
-    </script>
+  <script src="data/portfolio-data.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
