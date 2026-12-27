@@ -1,892 +1,642 @@
 /**
- * Space Calibration Lab — Portfolio Controller
- * Clean vanilla JS, zero external runtime dependencies.
- * Reads structured VI/EN content from window.PORTFOLIO_DATA (data/portfolio-data.js).
+ * LEGO Tech Rocket Portfolio — Lightweight Interactive Engine
+ * Uses existing window.PORTFOLIO_DATA (VI / EN), zero external dependencies.
  */
-(function () {
-  'use strict';
+(() => {
+  "use strict";
 
   const DATA = window.PORTFOLIO_DATA;
   if (!DATA) return;
 
   const state = {
-    lang: getInitialLang(),
+    lang: localStorage.getItem("portfolio_lang") === "en" ? "en" : "vi",
     motionPaused: false,
-    signalOffset: 0.42,
+    activeStation: "launch",
+    projectSlides: {},
     lightboxItems: [],
     lightboxIndex: 0,
-    carouselTimers: [],
   };
 
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+  const EXTRA_COPY = {
+    vi: {
+      brandTag: "LEGO TECH LAB",
+      nav: { hub: "Ngã rẽ", solutions: "Giải pháp", projects: "Dự án", profile: "Hồ sơ", contact: "Liên hệ" },
+      pause: "Tạm dừng",
+      resume: "Chạy tiếp",
+      eyebrow: "SECTOR 01 · LEGO TECH LAUNCHPAD",
+      ctaLaunch: "Khởi hành tên lửa",
+      scrollCue: "Cuộn chuột để tên lửa bay tới ngã rẽ đầu tiên",
+      j1Kicker: "NGÃ RẼ 01 · FLIGHT FORK",
+      j1Title: "Tên lửa đã tới ngã rẽ! Bạn muốn bay hướng nào?",
+      j1Sub: "Chọn một bến đỗ bên dưới để bay thẳng tới đó, hoặc tiếp tục cuộn chuột để đi lần lượt qua cả thế giới LEGO.",
+      fork1A: ["Giải pháp & Hiệu chuẩn", "Calibration Manager, tối ưu quy trình theo mô hình Vấn đề → Giải pháp → Kết quả.", "Bay tới Tuyến A →"],
+      fork1B: ["Dự án & Robotics", "Smart Factory AI Cobot, Cánh tay robot 4 bậc tự do và mô hình 3D MEP/HVAC.", "Bay tới Tuyến B →"],
+      fork1C: ["Hồ sơ & Thành tích", "Kinh nghiệm, học vấn UTC2, kỹ năng chuyên môn, 4 giải thưởng & chứng chỉ.", "Bay tới Tuyến C →"],
+      switchA: "Đang ở Tuyến A · Muốn rẽ sang hướng khác?",
+      switchB: "Đang ở Tuyến B · Muốn rẽ sang hướng khác?",
+      j2Kicker: "NGÃ RẼ 02 · ORBITAL JUNCTION",
+      j2Title: "Bạn muốn rẽ lại trạm nào hay hạ cánh ở Trạm Liên hệ?",
+      j2Sub: "Mỗi chuyến bay đều mở — chọn nhanh hướng bay hoặc cuộn nhẹ xuống để kết nối trực tiếp.",
+      fork2Home: "Bệ phóng đầu tiên",
+      fork2Projects: "Sky Hangar · Dự án",
+      fork2Contact: "Trạm Liên hệ",
+      backTop: "Bay về bệ phóng",
+      copiedEmail: "Đã sao chép email!",
+      lbTitle: "Xem ảnh chi tiết",
+      lbClose: "Đóng",
+      lbPrev: "← Ảnh trước",
+      lbNext: "Ảnh sau →",
+      pendingSlot: "Sẵn sàng bổ sung ảnh thực tế",
+      clickZoom: "Nhấn ảnh để phóng to",
+      routeA: "Tuyến A · Giải pháp",
+      routeB: "Tuyến B · Dự án",
+      routeC: "Tuyến C · Hồ sơ",
+      backFork1: "Quay lại Ngã rẽ 1",
+    },
+    en: {
+      brandTag: "LEGO TECH LAB",
+      nav: { hub: "Forks", solutions: "Solutions", projects: "Projects", profile: "Profile", contact: "Contact" },
+      pause: "Pause",
+      resume: "Resume",
+      eyebrow: "SECTOR 01 · LEGO TECH LAUNCHPAD",
+      ctaLaunch: "Launch Rocket",
+      scrollCue: "Scroll down to fly the rocket to the first fork",
+      j1Kicker: "FORK 01 · FLIGHT FORK",
+      j1Title: "Rocket reached the fork! Where would you like to fly?",
+      j1Sub: "Pick any destination pad to jump directly there, or keep scrolling through the entire LEGO world.",
+      fork1A: ["Solutions & Calibration", "Calibration Manager & workflow optimization in Problem → Solution → Result format.", "Fly to Route A →"],
+      fork1B: ["Projects & Robotics", "Smart Factory AI Cobot, 4-DOF Robotic Arm, and 3D MEP/HVAC CAD models.", "Fly to Route B →"],
+      fork1C: ["Profile & Achievements", "Experience, UTC2 education, technical skills, 4 awards & certifications.", "Fly to Route C →"],
+      switchA: "Currently on Route A · Switch to another branch?",
+      switchB: "Currently on Route B · Switch to another branch?",
+      j2Kicker: "FORK 02 · ORBITAL JUNCTION",
+      j2Title: "Revisit a station or dock at the Contact Hub?",
+      j2Sub: "Every flight path stays open — pick a shortcut or scroll down to connect directly.",
+      fork2Home: "Back to Launchpad",
+      fork2Projects: "Sky Hangar · Projects",
+      fork2Contact: "Comms Dock · Contact",
+      backTop: "Fly to top",
+      copiedEmail: "Email copied to clipboard!",
+      lbTitle: "Image Preview",
+      lbClose: "Close",
+      lbPrev: "← Previous",
+      lbNext: "Next →",
+      pendingSlot: "Photo slot ready for upload",
+      clickZoom: "Click image to zoom",
+      routeA: "Route A · Solutions",
+      routeB: "Route B · Projects",
+      routeC: "Route C · Profile",
+      backFork1: "Back to Fork 1",
+    },
+  };
 
-  function getInitialLang() {
-    try {
-      const saved = localStorage.getItem('portfolio-lang');
-      if (saved === 'vi' || saved === 'en') return saved;
-    } catch (_) {
-      /* ignore storage errors */
+  const t = (val) => {
+    if (val && typeof val === "object" && ("vi" in val || "en" in val)) {
+      return val[state.lang] ?? val.vi ?? val.en ?? "";
     }
-    return 'vi';
+    return val ?? "";
+  };
+
+  const esc = (str) =>
+    String(str ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
+
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => document.querySelectorAll(sel);
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $("#toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("is-show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("is-show"), 2200);
   }
 
-  function t(val) {
-    if (val == null) return '';
-    if (typeof val === 'string') return val;
-    return val[state.lang] ?? val.vi ?? val.en ?? '';
-  }
+  /* ------------------------------------------------------------------------
+     Renderers
+     ------------------------------------------------------------------------ */
+  function renderStaticText() {
+    const ui = DATA.ui[state.lang];
+    const ex = EXTRA_COPY[state.lang];
+    document.documentElement.lang = state.lang;
 
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
+    $("#brand-name").textContent = DATA.profile.brandName;
+    $("#brand-tag").textContent = ex.brandTag;
 
-  function setText(id, value) {
-    const el = document.getElementById(id);
-    if (el) el.textContent = value;
-  }
-
-  function resolvePath(obj, path) {
-    return path.split('.').reduce((acc, part) => (acc ? acc[part] : undefined), obj);
-  }
-
-  /* ----------------------------------------------------------------------
-   * Orbital Calibration Tick Scale (SVG)
-   * -------------------------------------------------------------------- */
-  function buildTickScale() {
-    const group = document.getElementById('tick-scale');
-    if (!group) return;
-    const ns = 'http://www.w3.org/2000/svg';
-    const cx = 200;
-    const cy = 200;
-    const outerR = 168;
-    const total = 72;
-
-    const frag = document.createDocumentFragment();
-    for (let i = 0; i < total; i++) {
-      const angleDeg = (i * 360) / total;
-      const rad = (angleDeg * Math.PI) / 180;
-      const isMajor = i % 6 === 0;
-      const innerR = isMajor ? outerR - 11 : outerR - 5;
-
-      const line = document.createElementNS(ns, 'line');
-      line.setAttribute('x1', (cx + Math.cos(rad) * innerR).toFixed(2));
-      line.setAttribute('y1', (cy + Math.sin(rad) * innerR).toFixed(2));
-      line.setAttribute('x2', (cx + Math.cos(rad) * outerR).toFixed(2));
-      line.setAttribute('y2', (cy + Math.sin(rad) * outerR).toFixed(2));
-      line.setAttribute('stroke', isMajor ? 'rgba(34,211,238,0.68)' : 'rgba(148,197,255,0.28)');
-      line.setAttribute('stroke-width', isMajor ? '1.6' : '1');
-      frag.appendChild(line);
-    }
-    group.appendChild(frag);
-  }
-
-  /* ----------------------------------------------------------------------
-   * Theme Switcher (Ocean Dark default + Light Lab)
-   * -------------------------------------------------------------------- */
-  function applyTheme(theme) {
-    const meta = document.querySelector('meta[name="color-scheme"]');
-    const isDark = theme === 'dark';
-    document.documentElement.classList.toggle('dark', isDark);
-    if (meta) meta.content = isDark ? 'dark' : 'light';
-  }
-
-  function initTheme() {
-    const btn = document.getElementById('theme-toggle');
-    if (btn) {
-      btn.addEventListener('click', () => {
-        const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
-        applyTheme(next);
-        try {
-          localStorage.setItem('color-scheme', next);
-        } catch (_) {
-          /* ignore */
-        }
-      });
-    }
-
-    window.addEventListener('storage', (event) => {
-      if (event.key === 'color-scheme' && (event.newValue === 'light' || event.newValue === 'dark')) {
-        applyTheme(event.newValue);
-      }
-    });
-  }
-
-  /* ----------------------------------------------------------------------
-   * Pause / Resume Ambient Motion (WCAG 2.2.2)
-   * -------------------------------------------------------------------- */
-  function updateMotionButton() {
-    const btn = document.getElementById('motion-toggle');
-    if (!btn) return;
-    const ui = DATA.ui[state.lang].hero;
-    const icon = btn.querySelector('i');
-    const label = document.getElementById('motion-toggle-label');
-    if (icon) {
-      icon.className = state.motionPaused ? 'fas fa-play' : 'fas fa-pause';
-    }
-    if (label) {
-      label.textContent = state.motionPaused ? ui.resumeMotion : ui.pauseMotion;
-    }
-  }
-
-  function initMotionControl() {
-    if (prefersReducedMotion.matches) {
-      state.motionPaused = true;
-      document.body.classList.add('motion-paused');
-    }
-
-    const btn = document.getElementById('motion-toggle');
-    if (btn) {
-      btn.addEventListener('click', () => {
-        state.motionPaused = !state.motionPaused;
-        document.body.classList.toggle('motion-paused', state.motionPaused);
-        updateMotionButton();
-      });
-    }
-  }
-
-  /* ----------------------------------------------------------------------
-   * Subtle Desktop Parallax on Orbital Calibration Rig
-   * -------------------------------------------------------------------- */
-  function initParallax() {
-    const stage = document.getElementById('orbital-stage');
-    const panel = document.querySelector('.hero-visual-panel');
-    if (!stage || !panel || isTouchDevice) return;
-
-    panel.addEventListener('pointermove', (e) => {
-      if (state.motionPaused || prefersReducedMotion.matches) return;
-      const rect = panel.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width - 0.5;
-      const y = (e.clientY - rect.top) / rect.height - 0.5;
-      stage.style.setProperty('--tilt-x', `${(-y * 8).toFixed(2)}deg`);
-      stage.style.setProperty('--tilt-y', `${(x * 8).toFixed(2)}deg`);
+    $$("[data-nav]").forEach((btn) => {
+      const key = btn.dataset.nav;
+      if (ex.nav[key]) btn.textContent = ex.nav[key];
     });
 
-    panel.addEventListener('pointerleave', () => {
-      stage.style.setProperty('--tilt-x', '0deg');
-      stage.style.setProperty('--tilt-y', '0deg');
+    $("#motion-label").textContent = state.motionPaused ? ex.resume : ex.pause;
+
+    $("#hero-eyebrow").textContent = ex.eyebrow;
+    $("#hero-greeting").textContent = ui.hero.greeting;
+    $("#hero-name").textContent = DATA.profile.fullName;
+    $("#hero-role").textContent = t(DATA.profile.role);
+    $("#hero-intro").textContent = t(DATA.profile.heroIntro);
+    $("#cta-launch").textContent = ex.ctaLaunch;
+    $("#cta-cv-label").textContent = ui.hero.ctaCv;
+    $("#telemetry-role-label").textContent = ui.hero.telemetryRole;
+    $("#telemetry-focus").textContent = t(DATA.profile.currentFocus);
+    $("#scroll-cue-text").textContent = ex.scrollCue;
+
+    $("#j1-kicker").textContent = ex.j1Kicker;
+    $("#j1-title").textContent = ex.j1Title;
+    $("#j1-subtitle").textContent = ex.j1Sub;
+    [$("#fork1-a-title"), $("#fork1-a-desc"), $("#fork1-a-cta")].forEach((el, i) => (el.textContent = ex.fork1A[i]));
+    [$("#fork1-b-title"), $("#fork1-b-desc"), $("#fork1-b-cta")].forEach((el, i) => (el.textContent = ex.fork1B[i]));
+    [$("#fork1-c-title"), $("#fork1-c-desc"), $("#fork1-c-cta")].forEach((el, i) => (el.textContent = ex.fork1C[i]));
+
+    $("#about-kicker").textContent = ui.about.kicker;
+    $("#about-title").textContent = ui.about.title;
+    $("#about-subtitle").textContent = ui.about.subtitle;
+    $("#short-term-title").textContent = ui.about.shortTermTitle;
+    $("#short-term-body").textContent = ui.about.shortTermBody;
+    $("#long-term-title").textContent = ui.about.longTermTitle;
+    $("#long-term-body").textContent = ui.about.longTermBody;
+    $("#solutions-title").textContent = ui.solutions.title;
+    $("#solutions-note").textContent = ui.solutions.privacyNote;
+    $("#switch-from-a").textContent = ex.switchA;
+
+    $("#projects-kicker").textContent = ui.projects.kicker;
+    $("#projects-title").textContent = ui.projects.title;
+    $("#projects-subtitle").textContent = ui.projects.subtitle;
+    $("#switch-from-b").textContent = ex.switchB;
+
+    $("#profile-kicker").textContent = ui.experience.kicker;
+    $("#exp-heading").textContent = ui.experience.expHeading;
+    $("#edu-heading").textContent = ui.experience.eduHeading;
+    $("#skills-heading").textContent = ui.skills.title;
+    $("#skills-subtitle").textContent = ui.skills.subtitle;
+    $("#awards-heading").textContent = ui.certifications.awardsHeading;
+    $("#certs-subtitle").textContent = ui.certifications.subtitle;
+    $("#certs-heading").textContent = ui.certifications.certsHeading;
+    $("#gallery-heading").textContent = ui.certifications.galleryHeading;
+    $("#gallery-note").textContent = ui.certifications.galleryNote;
+
+    $("#j2-kicker").textContent = ex.j2Kicker;
+    $("#j2-title").textContent = ex.j2Title;
+    $("#j2-subtitle").textContent = ex.j2Sub;
+    $("#fork2-home").textContent = ex.fork2Home;
+    $("#fork2-projects").textContent = ex.fork2Projects;
+    $("#fork2-contact").textContent = ex.fork2Contact;
+
+    $("#contact-kicker").textContent = ui.contact.kicker;
+    $("#contact-title").textContent = ui.contact.title;
+    $("#contact-subtitle").textContent = ui.contact.subtitle;
+    $("#contact-copyright").textContent = ui.contact.copyright;
+    $("#back-top-label").textContent = ex.backTop;
+
+    $("#lightbox-title").textContent = ex.lbTitle;
+    $("#lightbox-close").textContent = ex.lbClose;
+    $("#lightbox-prev").textContent = ex.lbPrev;
+    $("#lightbox-next").textContent = ex.lbNext;
+
+    // Update switch button labels
+    $$("#branch-solutions .switch-actions button").forEach((b) => {
+      if (b.dataset.jump === "branch-projects") b.textContent = ex.routeB;
+      if (b.dataset.jump === "branch-profile") b.textContent = ex.routeC;
+      if (b.dataset.jump === "junction-1") b.textContent = ex.backFork1;
     });
-  }
-
-  /* ----------------------------------------------------------------------
-   * Optional "Calibrate Signal" Micro-Interaction
-   * -------------------------------------------------------------------- */
-  function buildWavePath(phaseOffset, amplitudeScale) {
-    const width = 360;
-    const midY = 34;
-    const freq = (Math.PI * 2 * 2.5) / width;
-    const amp = 14 * amplitudeScale;
-    const pts = [];
-    for (let x = 0; x <= width; x += 4) {
-      const y = midY + Math.sin(x * freq + phaseOffset * 3.1) * amp;
-      pts.push(`${x === 0 ? 'M' : 'L'}${x},${y.toFixed(1)}`);
-    }
-    return pts.join(' ');
-  }
-
-  function renderSignalScope() {
-    const refPath = document.getElementById('signal-ref-path');
-    const livePath = document.getElementById('signal-live-path');
-    const readout = document.getElementById('signal-readout');
-    const status = document.getElementById('signal-status');
-    const slider = document.getElementById('signal-slider');
-    if (!refPath || !livePath || !readout || !status || !slider) return;
-
-    const ui = DATA.ui[state.lang].signalLab;
-    const offset = state.signalOffset;
-    const absOff = Math.abs(offset);
-
-    refPath.setAttribute('d', buildWavePath(0, 1));
-    livePath.setAttribute('d', buildWavePath(offset, 1 + absOff * 0.45));
-
-    slider.value = offset.toFixed(2);
-    readout.textContent = `${offset >= 0 ? '+' : ''}${offset.toFixed(2)}`;
-
-    status.classList.remove('locked', 'calibrating', 'drifting');
-    if (absOff <= 0.08) {
-      status.classList.add('locked');
-      status.textContent = ui.locked;
-      livePath.setAttribute('stroke', '#34d399');
-    } else if (absOff <= 0.25) {
-      status.classList.add('calibrating');
-      status.textContent = ui.calibrating;
-      livePath.setAttribute('stroke', '#22d3ee');
-    } else {
-      status.classList.add('drifting');
-      status.textContent = ui.drifting;
-      livePath.setAttribute('stroke', '#fbbf24');
-    }
-  }
-
-  function initSignalLab() {
-    const slider = document.getElementById('signal-slider');
-    const snapBtn = document.getElementById('signal-snap-btn');
-    const resetBtn = document.getElementById('signal-reset-btn');
-
-    if (slider) {
-      slider.addEventListener('input', (e) => {
-        state.signalOffset = parseFloat(e.target.value) || 0;
-        renderSignalScope();
-      });
-    }
-
-    if (snapBtn) {
-      snapBtn.addEventListener('click', () => {
-        state.signalOffset = 0;
-        renderSignalScope();
-      });
-    }
-
-    if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        state.signalOffset = 0.42;
-        renderSignalScope();
-      });
-    }
-
-    renderSignalScope();
-  }
-
-  /* ----------------------------------------------------------------------
-   * Native Lightbox Modal (<dialog>)
-   * -------------------------------------------------------------------- */
-  function openLightbox(items, startIndex = 0) {
-    const dialog = document.getElementById('lightbox-dialog');
-    if (!dialog || !items || !items.length) return;
-    state.lightboxItems = items;
-    state.lightboxIndex = startIndex;
-    updateLightboxSlide();
-    if (!dialog.open) {
-      dialog.showModal();
-    }
-  }
-
-  function updateLightboxSlide() {
-    const img = document.getElementById('lightbox-img');
-    const title = document.getElementById('lightbox-title');
-    const counter = document.getElementById('lightbox-counter');
-    const prevBtn = document.getElementById('lightbox-prev-btn');
-    const nextBtn = document.getElementById('lightbox-next-btn');
-
-    const item = state.lightboxItems[state.lightboxIndex];
-    if (!item || !img) return;
-
-    img.src = item.src;
-    img.alt = item.caption || '';
-    if (title) title.textContent = item.caption || '';
-    if (counter) counter.textContent = `${state.lightboxIndex + 1} / ${state.lightboxItems.length}`;
-
-    const multi = state.lightboxItems.length > 1;
-    if (prevBtn) prevBtn.style.visibility = multi ? 'visible' : 'hidden';
-    if (nextBtn) nextBtn.style.visibility = multi ? 'visible' : 'hidden';
-  }
-
-  function stepLightbox(delta) {
-    if (!state.lightboxItems.length) return;
-    const len = state.lightboxItems.length;
-    state.lightboxIndex = (state.lightboxIndex + delta + len) % len;
-    updateLightboxSlide();
-  }
-
-  function initLightbox() {
-    const dialog = document.getElementById('lightbox-dialog');
-    const closeBtn = document.getElementById('lightbox-close-btn');
-    const prevBtn = document.getElementById('lightbox-prev-btn');
-    const nextBtn = document.getElementById('lightbox-next-btn');
-    if (!dialog) return;
-
-    closeBtn?.addEventListener('click', () => dialog.close());
-    prevBtn?.addEventListener('click', () => stepLightbox(-1));
-    nextBtn?.addEventListener('click', () => stepLightbox(1));
-
-    // Light dismiss when clicking outside modal frame
-    dialog.addEventListener('click', (e) => {
-      if (e.target === dialog) {
-        dialog.close();
-      }
+    $$("#branch-projects .switch-actions button").forEach((b) => {
+      if (b.dataset.jump === "branch-solutions") b.textContent = ex.routeA;
+      if (b.dataset.jump === "branch-profile") b.textContent = ex.routeC;
+      if (b.dataset.jump === "junction-1") b.textContent = ex.backFork1;
     });
-
-    document.addEventListener('keydown', (e) => {
-      if (!dialog.open) return;
-      if (e.key === 'ArrowLeft') stepLightbox(-1);
-      if (e.key === 'ArrowRight') stepLightbox(1);
-    });
-  }
-
-  /* ----------------------------------------------------------------------
-   * Render Portfolio Sections from PORTFOLIO_DATA
-   * -------------------------------------------------------------------- */
-  function clearCarouselTimers() {
-    state.carouselTimers.forEach((id) => clearInterval(id));
-    state.carouselTimers = [];
-  }
-
-  function renderAbout() {
-    const ui = DATA.ui[state.lang].about;
-    const grid = document.getElementById('about-grid');
-    if (!grid) return;
-
-    setText('about-kicker', ui.kicker);
-    setText('about-title', ui.title);
-    setText('about-subtitle', ui.subtitle);
-
-    grid.innerHTML = `
-      <article class="surface-card bento-card hover-lift">
-        <div class="bento-icon"><i class="fas fa-crosshairs" aria-hidden="true"></i></div>
-        <h3 class="card-title">${escapeHtml(ui.shortTermTitle)}</h3>
-        <p class="card-text">${escapeHtml(ui.shortTermBody)}</p>
-      </article>
-      <article class="surface-card bento-card hover-lift">
-        <div class="bento-icon nebula"><i class="fas fa-route" aria-hidden="true"></i></div>
-        <h3 class="card-title">${escapeHtml(ui.longTermTitle)}</h3>
-        <p class="card-text">${escapeHtml(ui.longTermBody)}</p>
-      </article>
-    `;
   }
 
   function renderSolutions() {
     const ui = DATA.ui[state.lang].solutions;
-    const grid = document.getElementById('solutions-grid');
-    if (!grid) return;
-
-    setText('solutions-kicker', ui.kicker);
-    setText('solutions-title', ui.title);
-    setText('solutions-subtitle', ui.subtitle);
-    setText('solutions-privacy-note', ui.privacyNote);
-
+    const grid = $("#solutions-grid");
     grid.innerHTML = DATA.solutions
-      .map((sol) => {
-        const detailItems = (t(sol.details) || [])
-          .map((d) => `<li>${escapeHtml(d)}</li>`)
-          .join('');
-        const stackChips = (sol.stack || [])
-          .map((s) => `<span class="chip">${escapeHtml(s)}</span>`)
-          .join('');
-
-        return `
-          <article class="surface-card solution-card hover-lift">
-            <div class="solution-meta">
-              <span class="code-pill">${escapeHtml(sol.code)}</span>
-              <span class="tag-subtle">${escapeHtml(t(sol.tag))}</span>
-            </div>
-            <h3 class="card-title" style="margin:0;">${escapeHtml(t(sol.title))}</h3>
-            <div class="psr-list">
-              <div class="psr-item">
-                <span class="psr-label">${escapeHtml(ui.labelProblem)}</span>
-                <p>${escapeHtml(t(sol.problem))}</p>
-              </div>
-              <div class="psr-item">
-                <span class="psr-label">${escapeHtml(ui.labelSolution)}</span>
-                <p>${escapeHtml(t(sol.solution))}</p>
-              </div>
-              <div class="psr-item">
-                <span class="psr-label">${escapeHtml(ui.labelResult)}</span>
-                <p>${escapeHtml(t(sol.result))}</p>
-              </div>
-            </div>
-            <div class="chip-row">${stackChips}</div>
-            <details class="details-panel">
-              <summary>${escapeHtml(ui.expandLabel)}</summary>
-              <div class="details-body">
-                <ul>${detailItems}</ul>
-              </div>
-            </details>
-          </article>
-        `;
-      })
-      .join('');
+      .map(
+        (sol) => `
+      <article class="lego-card solution-card">
+        <span class="card-tag tag--mint">${esc(sol.code)} · ${esc(t(sol.tag))}</span>
+        <h4>${esc(t(sol.title))}</h4>
+        <div class="psr-list">
+          <div class="psr-item"><strong>${esc(ui.labelProblem)}</strong><span>${esc(t(sol.problem))}</span></div>
+          <div class="psr-item"><strong>${esc(ui.labelSolution)}</strong><span>${esc(t(sol.solution))}</span></div>
+          <div class="psr-item"><strong>${esc(ui.labelResult)}</strong><span>${esc(t(sol.result))}</span></div>
+        </div>
+        <details class="sol-details">
+          <summary>${esc(ui.expandLabel)}</summary>
+          <ul>${t(sol.details).map((d) => `<li>${esc(d)}</li>`).join("")}</ul>
+        </details>
+        <div class="chip-row">${sol.stack.map((s) => `<span class="mini-chip">${esc(s)}</span>`).join("")}</div>
+      </article>`
+      )
+      .join("");
   }
 
   function renderProjects() {
-    clearCarouselTimers();
     const ui = DATA.ui[state.lang].projects;
-    const container = document.getElementById('projects-stack');
-    if (!container) return;
-
-    setText('projects-kicker', ui.kicker);
-    setText('projects-title', ui.title);
-    setText('projects-subtitle', ui.subtitle);
-
-    container.innerHTML = DATA.projects
-      .map((proj) => {
-        const slides = proj.images
-          .map(
-            (img, idx) => `
-              <div class="carousel-slide ${idx === 0 ? 'active' : ''}">
-                <img src="${escapeHtml(img.src)}" alt="${escapeHtml(t(img.caption))}" loading="lazy" data-project="${escapeHtml(proj.id)}" data-index="${idx}">
-              </div>`
-          )
-          .join('');
-
-        const hasMultiple = proj.images.length > 1;
-        const tasks = (t(proj.tasks) || []).map((task) => `<li>${escapeHtml(task)}</li>`).join('');
-        const tags = (proj.tags || []).map((tag) => `<span class="chip">${escapeHtml(tag)}</span>`).join('');
-
+    const grid = $("#projects-grid");
+    grid.innerHTML = DATA.projects
+      .map((p) => {
+        const idx = state.projectSlides[p.id] ?? 0;
+        const img = p.images[idx] || p.images[0];
+        const multi = p.images.length > 1;
         return `
-          <article class="surface-card project-card">
-            <div class="carousel" id="carousel-${escapeHtml(proj.id)}">
-              ${slides}
-              <span class="carousel-badge">${escapeHtml(t(proj.badge))}</span>
-              <button type="button" class="carousel-zoom" data-zoom-project="${escapeHtml(proj.id)}" aria-label="${escapeHtml(ui.labelViewLarger)}">
-                <i class="fas fa-expand" aria-hidden="true"></i>
-                <span>${escapeHtml(ui.labelViewLarger)}</span>
-              </button>
-              ${
-                hasMultiple
-                  ? `
-                    <button type="button" class="carousel-btn prev" data-carousel-prev="${escapeHtml(proj.id)}" aria-label="${escapeHtml(ui.prevSlide)}">
-                      <i class="fas fa-chevron-left" aria-hidden="true"></i>
-                    </button>
-                    <button type="button" class="carousel-btn next" data-carousel-next="${escapeHtml(proj.id)}" aria-label="${escapeHtml(ui.nextSlide)}">
-                      <i class="fas fa-chevron-right" aria-hidden="true"></i>
-                    </button>
-                  `
-                  : ''
-              }
-            </div>
-            <div class="project-body">
-              <div class="solution-meta">
-                <span class="code-pill">${escapeHtml(proj.code)}</span>
-                <span class="tag-subtle">${escapeHtml(t(proj.subtitle))}</span>
-              </div>
-              <h3 class="card-title" style="margin:0;font-size:1.38rem;">${escapeHtml(t(proj.title))}</h3>
-              <p class="card-text">${escapeHtml(t(proj.description))}</p>
-              <div class="project-tasks">
-                <h4>${escapeHtml(ui.labelTasks)}</h4>
-                <ul>${tasks}</ul>
-              </div>
-              <div class="chip-row">${tags}</div>
-            </div>
-          </article>
-        `;
+      <article class="lego-card project-card">
+        <div class="project-media" data-project-id="${esc(p.id)}">
+          <img src="${esc(img.src)}" alt="${esc(t(img.caption))}" loading="lazy" decoding="async"
+               data-lb-group="project:${esc(p.id)}" data-lb-index="${idx}" title="${esc(ui.labelViewLarger)}">
+          ${
+            multi
+              ? `<div class="media-controls">
+                  <button type="button" data-slide-dir="-1" data-slide-project="${esc(p.id)}" aria-label="${esc(ui.prevSlide)}">←</button>
+                  <span class="media-counter">${idx + 1} / ${p.images.length}</span>
+                  <button type="button" data-slide-dir="1" data-slide-project="${esc(p.id)}" aria-label="${esc(ui.nextSlide)}">→</button>
+                </div>`
+              : ""
+          }
+        </div>
+        <div class="project-body">
+          <span class="card-tag ${p.featured ? "tag--butter" : "tag--sky"}">${esc(p.code)} · ${esc(t(p.badge))}</span>
+          <h3>${esc(t(p.title))}</h3>
+          <p class="project-sub">${esc(t(p.subtitle))}</p>
+          <p class="project-desc">${esc(t(p.description))}</p>
+          <ul class="project-tasks">${t(p.tasks).map((task) => `<li>${esc(task)}</li>`).join("")}</ul>
+          <div class="chip-row">${p.tags.map((tag) => `<span class="mini-chip">${esc(tag)}</span>`).join("")}</div>
+        </div>
+      </article>`;
       })
-      .join('');
-
-    DATA.projects.forEach((proj) => initProjectCarousel(proj));
+      .join("");
   }
 
-  function initProjectCarousel(proj) {
-    const el = document.getElementById(`carousel-${proj.id}`);
-    if (!el) return;
-    const slides = el.querySelectorAll('.carousel-slide');
-    if (!slides.length) return;
+  function renderProfile() {
+    $("#experience-list").innerHTML = DATA.experience
+      .map(
+        (exp) => `
+      <article class="lego-card">
+        <span class="card-tag tag--lavender">${esc(t(exp.period))}</span>
+        <h4>${esc(t(exp.role))}</h4>
+        <div class="meta-line">${esc(t(exp.org))}</div>
+        <p>${esc(t(exp.description))}</p>
+        <div class="chip-row" style="margin-top:10px">${t(exp.highlights).map((h) => `<span class="mini-chip">${esc(h)}</span>`).join("")}</div>
+      </article>`
+      )
+      .join("");
 
-    let current = 0;
-    let startX = 0;
-    let paused = false;
+    $("#education-list").innerHTML = DATA.education
+      .map(
+        (edu) => `
+      <article class="lego-card">
+        <span class="card-tag tag--sky">${esc(edu.period)} · ${esc(edu.meta)}</span>
+        <h4>${esc(t(edu.degree))}</h4>
+        <div class="meta-line">${esc(t(edu.org))}</div>
+        <p>${esc(t(edu.description))}</p>
+      </article>`
+      )
+      .join("");
 
-    const show = (index) => {
-      current = (index + slides.length) % slides.length;
-      slides.forEach((s, i) => s.classList.toggle('active', i === current));
-    };
-
-    const lightboxItems = proj.images.map((im) => ({
-      src: im.src,
-      caption: t(im.caption),
-    }));
-
-    el.querySelectorAll('img').forEach((img) => {
-      img.addEventListener('click', () => {
-        openLightbox(lightboxItems, current);
-      });
-    });
-
-    el.querySelector(`[data-zoom-project="${proj.id}"]`)?.addEventListener('click', () => {
-      openLightbox(lightboxItems, current);
-    });
-
-    el.querySelector(`[data-carousel-prev="${proj.id}"]`)?.addEventListener('click', () => show(current - 1));
-    el.querySelector(`[data-carousel-next="${proj.id}"]`)?.addEventListener('click', () => show(current + 1));
-
-    el.addEventListener('touchstart', (e) => {
-      startX = e.changedTouches[0].screenX;
-    }, { passive: true });
-
-    el.addEventListener('touchend', (e) => {
-      const endX = e.changedTouches[0].screenX;
-      if (startX - endX > 45) show(current + 1);
-      else if (endX - startX > 45) show(current - 1);
-    }, { passive: true });
-
-    el.addEventListener('mouseenter', () => { paused = true; });
-    el.addEventListener('mouseleave', () => { paused = false; });
-
-    if (slides.length > 1) {
-      const timer = setInterval(() => {
-        if (!paused && !state.motionPaused && !prefersReducedMotion.matches) {
-          show(current + 1);
+    $("#skills-grid").innerHTML = DATA.skills
+      .map((sk) => {
+        let body = "";
+        if (sk.meters) {
+          body = `<div class="meter-list">${sk.meters
+            .map(
+              (m) => `
+            <div class="meter-row">
+              <div class="meter-head"><span>${esc(m.name)}</span><span>${esc(m.level)}</span></div>
+              <div class="meter-track"><div class="meter-fill" style="width:${Number(m.percent)}%"></div></div>
+            </div>`
+            )
+            .join("")}</div>`;
+        } else if (sk.chips) {
+          body = `<div class="chip-row">${sk.chips.map((c) => `<span class="mini-chip">${esc(c)}</span>`).join("")}</div>`;
+        } else if (sk.bullets) {
+          body = `<ul>${t(sk.bullets).map((b) => `<li>${esc(b)}</li>`).join("")}</ul>`;
         }
-      }, 4500);
-      state.carouselTimers.push(timer);
-    }
-  }
-
-  function renderExperienceAndEducation() {
-    const ui = DATA.ui[state.lang].experience;
-    setText('experience-kicker', ui.kicker);
-    setText('experience-title', ui.title);
-    setText('experience-subtitle', ui.subtitle);
-    setText('exp-heading', ui.expHeading);
-    setText('edu-heading', ui.eduHeading);
-
-    const expEl = document.getElementById('experience-timeline');
-    if (expEl) {
-      expEl.innerHTML = DATA.experience
-        .map((item) => {
-          const tags = (t(item.highlights) || [])
-            .map((h) => `<span class="chip">${escapeHtml(h)}</span>`)
-            .join('');
-          return `
-            <div class="timeline-item">
-              <span class="timeline-period">${escapeHtml(t(item.period))}</span>
-              <h4 class="timeline-title">${escapeHtml(t(item.role))}</h4>
-              <p class="timeline-org">${escapeHtml(t(item.org))}</p>
-              <p class="card-text" style="font-size:0.9rem;margin-bottom:12px;">${escapeHtml(t(item.description))}</p>
-              <div class="chip-row">${tags}</div>
-            </div>
-          `;
-        })
-        .join('');
-    }
-
-    const eduEl = document.getElementById('education-timeline');
-    if (eduEl) {
-      eduEl.innerHTML = DATA.education
-        .map(
-          (item) => `
-            <div class="timeline-item">
-              <span class="timeline-period">${escapeHtml(item.period)} · ${escapeHtml(item.meta)}</span>
-              <h4 class="timeline-title">${escapeHtml(t(item.degree))}</h4>
-              <p class="timeline-org">${escapeHtml(t(item.org))}</p>
-              <p class="card-text" style="font-size:0.9rem;">${escapeHtml(t(item.description))}</p>
-            </div>
-          `
-        )
-        .join('');
-    }
-  }
-
-  function renderSkills() {
-    const ui = DATA.ui[state.lang].skills;
-    const grid = document.getElementById('skills-grid');
-    if (!grid) return;
-
-    setText('skills-kicker', ui.kicker);
-    setText('skills-title', ui.title);
-    setText('skills-subtitle', ui.subtitle);
-
-    grid.innerHTML = DATA.skills
-      .map((skill) => {
-        let body = '';
-        if (skill.meters) {
-          body += `<div class="skill-meter-list">
-            ${skill.meters
-              .map(
-                (m) => `
-                  <div>
-                    <div class="skill-meter-head">
-                      <span>${escapeHtml(m.name)}</span>
-                      <span>${escapeHtml(m.level)}</span>
-                    </div>
-                    <div class="meter-track"><div class="meter-fill" style="width:${m.percent}%"></div></div>
-                  </div>`
-              )
-              .join('')}
-          </div>`;
-        }
-        if (skill.chips) {
-          body += `<div class="chip-row" style="margin-bottom:16px;">${skill.chips
-            .map((c) => `<span class="chip">${escapeHtml(c)}</span>`)
-            .join('')}</div>`;
-        }
-        if (skill.bullets) {
-          body += `<ul class="check-list">${(t(skill.bullets) || [])
-            .map((b) => `<li><i class="fas fa-check" aria-hidden="true"></i><span>${escapeHtml(b)}</span></li>`)
-            .join('')}</ul>`;
-        }
-        if (skill.summary) {
-          body += `<p class="card-text" style="font-size:0.88rem;">${escapeHtml(t(skill.summary))}</p>`;
-        }
-
         return `
-          <article class="surface-card bento-card hover-lift">
-            <div class="bento-icon"><i class="fas ${escapeHtml(skill.icon)}" aria-hidden="true"></i></div>
-            <h3 class="card-title">${escapeHtml(t(skill.title))}</h3>
-            ${body}
-          </article>
-        `;
+      <article class="lego-card">
+        <h4>${esc(t(sk.title))}</h4>
+        ${body}
+        ${sk.summary ? `<p>${esc(t(sk.summary))}</p>` : ""}
+      </article>`;
       })
-      .join('');
-  }
+      .join("");
 
-  function renderCertificationsAndAwards() {
-    const ui = DATA.ui[state.lang].certifications;
-    setText('certs-kicker', ui.kicker);
-    setText('certs-title', ui.title);
-    setText('certs-subtitle', ui.subtitle);
-    setText('awards-heading', ui.awardsHeading);
-    setText('certs-heading', ui.certsHeading);
-    setText('gallery-heading', ui.galleryHeading);
-    setText('gallery-note', ui.galleryNote);
+    $("#awards-grid").innerHTML = DATA.awards
+      .map(
+        (aw, i) => `
+      <article class="lego-card award-card">
+        <button type="button" class="award-thumb" data-lb-group="awards" data-lb-index="${i}" aria-label="${esc(t(aw.title))}">
+          <img src="${esc(aw.src)}" alt="${esc(t(aw.title))}" loading="lazy" decoding="async">
+        </button>
+        <span class="card-tag tag--butter" style="margin:0">${esc(t(aw.badge))} · ${esc(aw.date)}</span>
+        <h4>${esc(t(aw.title))}</h4>
+        <p>${esc(t(aw.detail))}</p>
+      </article>`
+      )
+      .join("");
 
-    const awardsGrid = document.getElementById('awards-grid');
-    if (awardsGrid) {
-      const awardLightboxItems = DATA.awards.map((a) => ({
-        src: a.src,
-        caption: `${t(a.title)} (${a.date}) — ${t(a.detail)}`,
-      }));
+    $("#certs-grid").innerHTML = DATA.certifications
+      .map(
+        (c) => `
+      <article class="lego-card cert-card">
+        <span class="card-tag tag--lavender" style="margin:0">${esc(c.date)}</span>
+        <h4>${esc(c.title)}</h4>
+        <p>${esc(c.issuer)}</p>
+      </article>`
+      )
+      .join("");
 
-      awardsGrid.innerHTML = DATA.awards
-        .map(
-          (a, idx) => `
-            <button type="button" class="award-card hover-lift" data-award-idx="${idx}">
-              <div class="award-thumb">
-                <img src="${escapeHtml(a.src)}" alt="${escapeHtml(t(a.title))}" loading="lazy">
-              </div>
-              <div>
-                <h4 class="award-title">${escapeHtml(t(a.title))}</h4>
-                <p class="award-meta">${escapeHtml(t(a.detail))} · ${escapeHtml(a.date)}</p>
-                <span class="code-pill">${escapeHtml(t(a.badge))}</span>
-              </div>
-            </button>
-          `
-        )
-        .join('');
-
-      awardsGrid.querySelectorAll('[data-award-idx]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          openLightbox(awardLightboxItems, parseInt(btn.getAttribute('data-award-idx'), 10) || 0);
-        });
-      });
-    }
-
-    const certsGrid = document.getElementById('certs-grid');
-    if (certsGrid) {
-      certsGrid.innerHTML = DATA.certifications
-        .map(
-          (c) => `
-            <div class="cert-card hover-lift">
-              <i class="${escapeHtml(c.icon)} cert-icon" aria-hidden="true"></i>
-              <div class="cert-title">${escapeHtml(c.title)}</div>
-              <div class="cert-issuer">${escapeHtml(c.issuer)} · ${escapeHtml(c.date)}</div>
-            </div>
-          `
-        )
-        .join('');
-    }
-
-    const galleryGrid = document.getElementById('gallery-grid');
-    if (galleryGrid) {
-      const realItems = DATA.labGallery
-        .filter((g) => g.src)
-        .map((g) => ({ src: g.src, caption: `${t(g.title)} — ${t(g.caption)}` }));
-
-      galleryGrid.innerHTML = DATA.labGallery
-        .map((g) => {
-          if (g.src) {
-            return `
-              <div class="gallery-slot has-image hover-lift" data-gallery-src="${escapeHtml(g.src)}" role="button" tabindex="0">
-                <img src="${escapeHtml(g.src)}" alt="${escapeHtml(t(g.title))}" loading="lazy">
-                <div class="gallery-slot-caption">
-                  <div class="gallery-slot-title">${escapeHtml(t(g.title))}</div>
-                  <p class="gallery-slot-desc">${escapeHtml(t(g.caption))}</p>
-                </div>
-              </div>
-            `;
-          }
-          return `
-            <div class="gallery-slot">
-              <span class="gallery-slot-code">${escapeHtml(g.slot)} · ${escapeHtml(ui.pendingImage)}</span>
-              <i class="fas fa-images" style="font-size:1.35rem;color:var(--accent-cyan-text);" aria-hidden="true"></i>
-              <h4 class="gallery-slot-title">${escapeHtml(t(g.title))}</h4>
-              <p class="gallery-slot-desc">${escapeHtml(t(g.caption))}</p>
-            </div>
-          `;
-        })
-        .join('');
-
-      galleryGrid.querySelectorAll('[data-gallery-src]').forEach((card) => {
-        const src = card.getAttribute('data-gallery-src');
-        const idx = realItems.findIndex((i) => i.src === src);
-        const handler = () => openLightbox(realItems, Math.max(0, idx));
-        card.addEventListener('click', handler);
-        card.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            handler();
-          }
-        });
-      });
-    }
+    const ex = EXTRA_COPY[state.lang];
+    $("#gallery-grid").innerHTML = DATA.labGallery
+      .map(
+        (g) => `
+      <article class="gallery-slot">
+        <span class="card-tag tag--mint" style="margin:0;align-self:flex-start">${esc(g.slot)}</span>
+        <h4>${esc(t(g.title))}</h4>
+        <p>${esc(t(g.caption))}</p>
+        <small style="color:var(--ink-soft);font-weight:700">${esc(ex.pendingSlot)}</small>
+      </article>`
+      )
+      .join("");
   }
 
   function renderContact() {
     const ui = DATA.ui[state.lang].contact;
     const p = DATA.profile;
-    setText('contact-kicker', ui.kicker);
-    setText('contact-title', ui.title);
-    setText('contact-subtitle', ui.subtitle);
-    setText('footer-copyright', ui.copyright);
+    $("#contact-grid").innerHTML = `
+      <button type="button" class="contact-tile" id="copy-email-btn">
+        <small>${esc(ui.emailLabel)}</small>
+        <strong>${esc(p.email)}</strong>
+      </button>
+      <div class="contact-tile">
+        <small>${esc(ui.phoneLabel)}</small>
+        <strong>${esc(p.phoneDisplay)}</strong>
+      </div>
+      <div class="contact-tile">
+        <small>${esc(ui.locationLabel)}</small>
+        <strong>${esc(t(p.location))}</strong>
+      </div>
+      <a class="contact-tile" href="${esc(p.linkedin)}" target="_blank" rel="noopener noreferrer">
+        <small>${esc(ui.linkedinLabel)}</small>
+        <strong>in/dhthiendp1 ↗</strong>
+      </a>
+      <a class="contact-tile" href="${esc(p.github)}" target="_blank" rel="noopener noreferrer">
+        <small>${esc(ui.githubLabel)}</small>
+        <strong>github.com/dhthiendp1 ↗</strong>
+      </a>
+      <div class="contact-tile" style="background:var(--butter-top);border-color:rgba(211,170,60,0.45)">
+        <small>STATUS</small>
+        <strong>${esc(t(p.statusLabel))}</strong>
+      </div>`;
 
-    const list = document.getElementById('contact-info-list');
-    if (list) {
-      list.innerHTML = `
-        <a href="mailto:${escapeHtml(p.email)}" class="contact-row">
-          <i class="fas fa-envelope" aria-hidden="true"></i>
-          <span>${escapeHtml(p.email)}</span>
-        </a>
-        <div class="contact-row">
-          <i class="fas fa-phone" aria-hidden="true"></i>
-          <span>${escapeHtml(p.phoneDisplay)}</span>
-        </div>
-        <div class="contact-row">
-          <i class="fas fa-location-dot" aria-hidden="true"></i>
-          <span>${escapeHtml(t(p.location))}</span>
-        </div>
-      `;
+    const copyBtn = $("#copy-email-btn");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(p.email);
+          showToast(EXTRA_COPY[state.lang].copiedEmail);
+        } catch {
+          showToast(p.email);
+        }
+      });
     }
   }
 
   function renderAll() {
-    const ui = DATA.ui[state.lang];
-    const p = DATA.profile;
-
-    document.documentElement.lang = state.lang;
-    document.title =
-      state.lang === 'vi'
-        ? `${p.fullName} | Space Calibration Lab — Portfolio Kỹ Thuật`
-        : `${p.fullName} | Space Calibration Lab — Engineering Portfolio`;
-
-    // Brand & static data-i18n labels
-    setText('brand-name', p.brandName);
-    setText('brand-sub', p.brandTag);
-    setText('lang-label', state.lang.toUpperCase());
-
-    document.querySelectorAll('[data-i18n]').forEach((el) => {
-      const value = resolvePath(ui, el.getAttribute('data-i18n'));
-      if (typeof value === 'string') el.textContent = value;
-    });
-
-    // Hero
-    setText('hero-eyebrow', ui.hero.eyebrow);
-    setText('hero-greeting', ui.hero.greeting);
-    setText('hero-name', p.fullName);
-    setText('hero-role', t(p.role));
-    setText('hero-intro', t(p.heroIntro));
-    setText('hero-telemetry-role', ui.hero.telemetryRole);
-    setText('hero-current-focus', t(p.currentFocus));
-    setText('rig-caption', ui.hero.planetCaption);
-    updateMotionButton();
-
-    // Signal Lab text
-    setText('signal-title', ui.signalLab.title);
-    setText('signal-subtitle', ui.signalLab.subtitle);
-    setText('signal-slider-label', ui.signalLab.sliderLabel);
-    setText('signal-nominal', ui.signalLab.nominal);
-    setText('signal-snap-btn', ui.signalLab.snap);
-    setText('signal-reset-btn', ui.signalLab.reset);
-    renderSignalScope();
-
-    // Lightbox labels
-    setText('lightbox-close-label', ui.lightbox.close);
-    setText('lightbox-prev-label', ui.lightbox.prev);
-    setText('lightbox-next-label', ui.lightbox.next);
-
-    // Dynamic sections
-    renderAbout();
+    renderStaticText();
     renderSolutions();
     renderProjects();
-    renderExperienceAndEducation();
-    renderSkills();
-    renderCertificationsAndAwards();
+    renderProfile();
     renderContact();
+    updateRocketStatusText();
   }
 
-  /* ----------------------------------------------------------------------
-   * Language Switcher, CV Button, Menu & Scroll Spy
-   * -------------------------------------------------------------------- */
-  function initControls() {
-    document.getElementById('lang-toggle')?.addEventListener('click', () => {
-      state.lang = state.lang === 'vi' ? 'en' : 'vi';
-      try {
-        localStorage.setItem('portfolio-lang', state.lang);
-      } catch (_) {
-        /* ignore */
-      }
-      renderAll();
+  /* ------------------------------------------------------------------------
+     Rocket Flight & Active Station Tracking
+     ------------------------------------------------------------------------ */
+  const rocketStage = $("#lego-rocket-stage");
+  const rocketStatus = $("#rocket-status");
+  const sections = Array.from($$(".world-slide"));
+
+  function updateRocketStatusText() {
+    const activeSec = sections.find((s) => s.dataset.station === state.activeStation);
+    if (!activeSec || !rocketStatus) return;
+    rocketStatus.textContent =
+      state.lang === "en" ? activeSec.dataset.statusEn || "" : activeSec.dataset.statusVi || "";
+  }
+
+  function setActiveStation(stationId) {
+    state.activeStation = stationId;
+    const sec = sections.find((s) => s.dataset.station === stationId);
+    if (sec && rocketStage) {
+      rocketStage.dataset.pose = sec.dataset.rocketState || "launch";
+    }
+    updateRocketStatusText();
+
+    $$(".map-dot").forEach((dot) => {
+      dot.classList.toggle("is-active", dot.dataset.jump === stationId);
     });
 
-    document.getElementById('hero-cta-cv')?.addEventListener('click', () => {
-      if (DATA.profile.cvUrl) {
-        window.open(DATA.profile.cvUrl, '_blank', 'noopener,noreferrer');
-      } else {
-        alert(DATA.ui[state.lang].hero.cvAlert);
-      }
+    $$(".nav-pill").forEach((pill) => {
+      pill.classList.toggle("is-active", pill.dataset.jump === stationId);
     });
+  }
 
-    const menuBtn = document.getElementById('mobile-menu-btn');
-    const mobileMenu = document.getElementById('mobile-menu');
-    if (menuBtn && mobileMenu) {
-      menuBtn.addEventListener('click', () => {
-        const isOpen = mobileMenu.classList.toggle('open');
-        menuBtn.setAttribute('aria-expanded', String(isOpen));
-      });
-      mobileMenu.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', () => {
-          mobileMenu.classList.remove('open');
-          menuBtn.setAttribute('aria-expanded', 'false');
+  const stationObserver = new IntersectionObserver(
+    (entries) => {
+      const visible = entries
+        .filter((e) => e.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+      if (visible[0]) {
+        const id = visible[0].target.dataset.station;
+        if (id && id !== state.activeStation) setActiveStation(id);
+      }
+    },
+    { threshold: [0.2, 0.45, 0.7], rootMargin: "-15% 0px -25% 0px" }
+  );
+  sections.forEach((s) => stationObserver.observe(s));
+  setActiveStation("launch");
+
+  /* ------------------------------------------------------------------------
+     Lightbox (Native <dialog closedby="any"> + fallback)
+     ------------------------------------------------------------------------ */
+  const dialog = $("#lightbox");
+  const lbImg = $("#lightbox-img");
+  const lbCap = $("#lightbox-caption");
+  const lbCounter = $("#lightbox-counter");
+
+  function openLightbox(items, index) {
+    if (!dialog || !items.length) return;
+    state.lightboxItems = items;
+    state.lightboxIndex = index;
+    updateLightbox();
+    dialog.showModal();
+  }
+
+  function updateLightbox() {
+    const item = state.lightboxItems[state.lightboxIndex];
+    if (!item) return;
+    lbImg.src = item.src;
+    lbImg.alt = item.caption;
+    lbCap.textContent = item.caption;
+    lbCounter.textContent = `${state.lightboxIndex + 1} / ${state.lightboxItems.length}`;
+  }
+
+  $("#lightbox-prev").addEventListener("click", () => {
+    const len = state.lightboxItems.length;
+    if (!len) return;
+    state.lightboxIndex = (state.lightboxIndex - 1 + len) % len;
+    updateLightbox();
+  });
+
+  $("#lightbox-next").addEventListener("click", () => {
+    const len = state.lightboxItems.length;
+    if (!len) return;
+    state.lightboxIndex = (state.lightboxIndex + 1) % len;
+    updateLightbox();
+  });
+
+  dialog.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") $("#lightbox-prev").click();
+    if (e.key === "ArrowRight") $("#lightbox-next").click();
+  });
+
+  dialog.addEventListener("close", () => {
+    dialog.returnValue = "";
+  });
+
+  // Fallback for browsers without <dialog closedby> support
+  if (!("closedBy" in HTMLDialogElement.prototype)) {
+    const outside = (e) => {
+      const r = dialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    dialog.addEventListener("pointerdown", (e) => {
+      pressedOutside = outside(e);
+    });
+    dialog.addEventListener("pointerup", (e) => {
+      if (pressedOutside && outside(e)) dialog.close();
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Event Delegation (Jump navigation, Carousels, Lightbox triggers)
+     ------------------------------------------------------------------------ */
+  document.addEventListener("click", (e) => {
+    const jumpEl = e.target.closest("[data-jump]");
+    if (jumpEl) {
+      e.preventDefault();
+      const target = document.getElementById(jumpEl.dataset.jump);
+      if (target) {
+        target.scrollIntoView({
+          behavior: state.motionPaused || matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+          block: "start",
         });
-      });
+      }
+      return;
     }
 
-    const navbar = document.getElementById('navbar');
-    const backToTop = document.getElementById('back-to-top');
-    const sections = document.querySelectorAll('section[id], footer[id]');
-    const navLinks = document.querySelectorAll('.nav-links .nav-link');
+    const slideBtn = e.target.closest("[data-slide-project]");
+    if (slideBtn) {
+      const pid = slideBtn.dataset.slideProject;
+      const dir = Number(slideBtn.dataset.slideDir);
+      const proj = DATA.projects.find((p) => p.id === pid);
+      if (!proj) return;
+      const cur = state.projectSlides[pid] ?? 0;
+      state.projectSlides[pid] = (cur + dir + proj.images.length) % proj.images.length;
+      renderProjects();
+      return;
+    }
 
-    backToTop?.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion.matches ? 'auto' : 'smooth' });
-    });
+    const lbTrigger = e.target.closest("[data-lb-group]");
+    if (lbTrigger) {
+      const group = lbTrigger.dataset.lbGroup;
+      const idx = Number(lbTrigger.dataset.lbIndex) || 0;
+      if (group === "awards") {
+        openLightbox(
+          DATA.awards.map((a) => ({ src: a.src, caption: `${t(a.title)} (${a.date})` })),
+          idx
+        );
+      } else if (group.startsWith("project:")) {
+        const pid = group.slice("project:".length);
+        const proj = DATA.projects.find((p) => p.id === pid);
+        if (proj) {
+          openLightbox(
+            proj.images.map((im) => ({ src: im.src, caption: t(im.caption) })),
+            idx
+          );
+        }
+      }
+    }
+  });
 
-    window.addEventListener(
-      'scroll',
-      () => {
-        const y = window.scrollY;
-        navbar?.classList.toggle('scrolled', y > 24);
-        backToTop?.classList.toggle('visible', y > 360);
-
-        let currentId = 'home';
-        sections.forEach((sec) => {
-          if (y >= sec.offsetTop - 160) {
-            currentId = sec.id;
-          }
-        });
-
-        navLinks.forEach((link) => {
-          const href = link.getAttribute('href');
-          link.classList.toggle('active', href === `#${currentId}`);
-        });
-      },
-      { passive: true }
-    );
-  }
-
-  /* ----------------------------------------------------------------------
-   * Boot
-   * -------------------------------------------------------------------- */
-  document.addEventListener('DOMContentLoaded', () => {
-    buildTickScale();
-    initTheme();
-    initMotionControl();
-    initParallax();
-    initSignalLab();
-    initLightbox();
-    initControls();
+  // Language Toggle
+  $("#lang-toggle").addEventListener("click", () => {
+    state.lang = state.lang === "vi" ? "en" : "vi";
+    localStorage.setItem("portfolio_lang", state.lang);
     renderAll();
   });
+
+  // Motion Pause/Resume Toggle (WCAG 2.2.2)
+  $("#motion-toggle").addEventListener("click", () => {
+    state.motionPaused = !state.motionPaused;
+    document.body.classList.toggle("motion-paused", state.motionPaused);
+    const ex = EXTRA_COPY[state.lang];
+    $("#motion-label").textContent = state.motionPaused ? ex.resume : ex.pause;
+    $("#motion-icon").innerHTML = state.motionPaused
+      ? '<polygon points="6,4 20,12 6,20"></polygon>'
+      : '<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>';
+  });
+
+  // CV Button
+  $("#cta-cv").addEventListener("click", () => {
+    if (DATA.profile.cvUrl) {
+      window.open(DATA.profile.cvUrl, "_blank", "noopener,noreferrer");
+    } else {
+      showToast(DATA.ui[state.lang].hero.cvAlert);
+    }
+  });
+
+  /* ------------------------------------------------------------------------
+     Progressive Fallbacks for Scroll-Driven Animations
+     ------------------------------------------------------------------------ */
+  const prefersReduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Progress bar JS fallback when native scroll() timeline is unsupported
+  if (!CSS.supports("animation-timeline", "scroll()") && !prefersReduced) {
+    const progressEl = $("#scroll-progress");
+    const updateProgress = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      progressEl.style.transform = `scaleX(${ratio})`;
+    };
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    updateProgress();
+  }
+
+  // Reveal-on-scroll JS fallback when view-timeline is unsupported
+  if (!CSS.supports("(animation-timeline: view()) and (animation-range: entry)") && !prefersReduced) {
+    const revealEls = $$(".reveal-item");
+    revealEls.forEach((el) => el.classList.add("reveal-fallback"));
+    const revObs = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    revealEls.forEach((el) => revObs.observe(el));
+  }
+
+  // Initial paint
+  renderAll();
 })();

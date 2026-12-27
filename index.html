@@ -1,451 +1,438 @@
 <!DOCTYPE html>
-<html lang="vi" class="dark">
+<html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="light dark">
-  <script>
-    (function () {
-      try {
-        var stored = localStorage.getItem('color-scheme');
-        var meta = document.querySelector('meta[name="color-scheme"]');
-        if (stored === 'light' || stored === 'dark') {
-          if (meta) meta.content = stored;
-          document.documentElement.classList.toggle('dark', stored === 'dark');
-        } else {
-          // Ocean Dark is the signature Space Calibration Lab default
-          document.documentElement.classList.add('dark');
-        }
-      } catch (e) {
-        document.documentElement.classList.add('dark');
-      }
-    })();
-  </script>
-  <title>Đỗ Hữu Thiên | Space Calibration Lab — Engineering Portfolio</title>
-  <meta name="description" content="Portfolio của Đỗ Hữu Thiên — Kỹ thuật Cơ Điện Tử, Tự động hóa, Calibration Manager và tối ưu quy trình theo concept Space Calibration Lab.">
+  <meta name="description" content="Đỗ Hữu Thiên — Kỹ thuật Cơ Điện Tử, Tự động hóa & Hiệu chuẩn. Portfolio tương tác thế giới LEGO 3D với tên lửa công nghệ bay theo cuộn chuột.">
+  <meta name="theme-color" content="#fff7ee">
+  <title>Đỗ Hữu Thiên · LEGO Tech Rocket Portfolio</title>
 
-  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/avatar.jpg" fetchpriority="high">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Critical above-the-fold styles for instant first paint -->
+  <style>
+    :root { color-scheme: light; --bg-cream: #fff7ee; --ink: #1e2438; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg-cream); }
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--bg-cream);
+      overflow-x: clip;
+    }
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; z-index: 1000;
+      background: #1e2438; color: #fff; padding: 10px 16px; border-radius: 10px;
+      font-weight: 700; text-decoration: none;
+    }
+    .skip-link:focus { left: 12px; }
+    .hero-slide { min-height: 100svh; display: grid; align-items: center; }
+  </style>
 
-  <!-- Design System -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <a class="skip-link" href="#main-content" data-i18n-static="skip">Bỏ qua đến nội dung chính</a>
 
-  <!-- Subtle atmospheric backdrop -->
-  <div class="space-backdrop" aria-hidden="true">
-    <div class="starfield"></div>
+  <!-- Top scroll progress indicator (CSS Scroll-Driven with JS fallback) -->
+  <div class="progress-rail" aria-hidden="true">
+    <div id="scroll-progress" class="progress-fill"></div>
   </div>
 
-  <!-- Navigation -->
-  <header class="navbar" id="navbar">
-    <div class="container nav-inner">
-      <a href="#home" class="brand" aria-label="Space Calibration Lab Home">
-        <span class="brand-mark" aria-hidden="true">HT</span>
+  <!-- Background 3D LEGO Baseplate & Floating Clouds -->
+  <div class="world-backdrop" aria-hidden="true">
+    <div class="baseplate-grid"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="floating-brick fb-1"></div>
+    <div class="floating-brick fb-2"></div>
+    <div class="floating-brick fb-3"></div>
+    <div class="floating-brick fb-4"></div>
+    <div class="floating-brick fb-5"></div>
+  </div>
+
+  <!-- Sticky LEGO HUD Header -->
+  <header class="hud-header">
+    <div class="hud-inner">
+      <a class="brand-brick" href="#launch" data-jump="launch">
+        <span class="brand-stud" aria-hidden="true"></span>
         <span class="brand-text">
-          <span class="brand-name" id="brand-name">Hữu Thiên</span>
-          <span class="brand-sub" id="brand-sub">SPACE CALIBRATION LAB</span>
+          <strong id="brand-name">Hữu Thiên</strong>
+          <small id="brand-tag">LEGO TECH LAB</small>
         </span>
       </a>
 
-      <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="#about" class="nav-link" data-i18n="nav.about">Giới thiệu</a>
-        <a href="#solutions" class="nav-link" data-i18n="nav.solutions">Giải pháp</a>
-        <a href="#projects" class="nav-link" data-i18n="nav.projects">Dự án</a>
-        <a href="#experience" class="nav-link" data-i18n="nav.experience">Kinh nghiệm</a>
-        <a href="#skills" class="nav-link" data-i18n="nav.skills">Kỹ năng</a>
-        <a href="#certifications" class="nav-link" data-i18n="nav.certifications">Chứng chỉ</a>
-        <a href="#contact" class="nav-link" data-i18n="nav.contact">Liên hệ</a>
+      <nav class="hud-nav" aria-label="Điều hướng trạm">
+        <button type="button" class="nav-pill" data-jump="junction-1" data-nav="hub">Ngã rẽ</button>
+        <button type="button" class="nav-pill" data-jump="branch-solutions" data-nav="solutions">Giải pháp</button>
+        <button type="button" class="nav-pill" data-jump="branch-projects" data-nav="projects">Dự án</button>
+        <button type="button" class="nav-pill" data-jump="branch-profile" data-nav="profile">Hồ sơ</button>
+        <button type="button" class="nav-pill" data-jump="comms-dock" data-nav="contact">Liên hệ</button>
       </nav>
 
-      <div class="nav-controls">
-        <button type="button" class="lang-btn" id="lang-toggle" aria-label="Switch language between Vietnamese and English">
-          <i class="fas fa-globe" aria-hidden="true"></i>
-          <span id="lang-label">VI</span>
+      <div class="hud-actions">
+        <button type="button" id="lang-toggle" class="brick-btn brick-btn--butter brick-btn--sm" aria-label="Chuyển ngôn ngữ Việt / Anh">
+          VI / EN
         </button>
-
-        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme">
-          <i class="fas fa-sun theme-icon-sun" aria-hidden="true"></i>
-          <i class="fas fa-moon theme-icon-moon" aria-hidden="true"></i>
+        <button type="button" id="motion-toggle" class="brick-btn brick-btn--sky brick-btn--sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="motion-icon">
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+          <span id="motion-label">Tạm dừng</span>
         </button>
-
-        <button type="button" class="icon-btn menu-toggle" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open navigation menu">
-          <i class="fas fa-bars" aria-hidden="true"></i>
-        </button>
-      </div>
-    </div>
-
-    <!-- Mobile Menu -->
-    <div class="mobile-menu" id="mobile-menu">
-      <div class="container mobile-menu-links">
-        <a href="#about" class="nav-link" data-i18n="nav.about">Giới thiệu</a>
-        <a href="#solutions" class="nav-link" data-i18n="nav.solutions">Giải pháp</a>
-        <a href="#projects" class="nav-link" data-i18n="nav.projects">Dự án</a>
-        <a href="#experience" class="nav-link" data-i18n="nav.experience">Kinh nghiệm</a>
-        <a href="#skills" class="nav-link" data-i18n="nav.skills">Kỹ năng</a>
-        <a href="#certifications" class="nav-link" data-i18n="nav.certifications">Chứng chỉ</a>
-        <a href="#contact" class="nav-link" data-i18n="nav.contact">Liên hệ</a>
       </div>
     </div>
   </header>
 
-  <main id="main-content">
-    <!-- Hero Section -->
-    <section id="home" class="hero">
-      <div class="container hero-grid">
-        <div class="hero-content">
-          <div class="hero-eyebrow" id="hero-eyebrow">SECTOR 01 · SPACE CALIBRATION LAB</div>
+  <!-- Fixed Side Mini-Map showing current station -->
+  <aside class="station-minimap" aria-label="Bản đồ hành trình">
+    <button type="button" class="map-dot is-active" data-jump="launch" title="Bệ phóng">
+      <span class="sr-only">Bệ phóng</span>
+    </button>
+    <button type="button" class="map-dot" data-jump="junction-1" title="Ngã rẽ 1">
+      <span class="sr-only">Ngã rẽ 1</span>
+    </button>
+    <button type="button" class="map-dot" data-jump="branch-solutions" title="Tuyến A: Giải pháp">
+      <span class="sr-only">Tuyến A: Giải pháp</span>
+    </button>
+    <button type="button" class="map-dot" data-jump="branch-projects" title="Tuyến B: Dự án">
+      <span class="sr-only">Tuyến B: Dự án</span>
+    </button>
+    <button type="button" class="map-dot" data-jump="branch-profile" title="Tuyến C: Hồ sơ">
+      <span class="sr-only">Tuyến C: Hồ sơ</span>
+    </button>
+    <button type="button" class="map-dot" data-jump="junction-2" title="Ngã rẽ 2">
+      <span class="sr-only">Ngã rẽ 2</span>
+    </button>
+    <button type="button" class="map-dot" data-jump="comms-dock" title="Trạm Liên hệ">
+      <span class="sr-only">Trạm Liên hệ</span>
+    </button>
+  </aside>
 
-          <h1 class="hero-title">
-            <span class="hero-greeting" id="hero-greeting">Xin chào, tôi là</span>
-            <span id="hero-name">Đỗ Hữu Thiên</span>
-          </h1>
+  <!-- 3D Flying LEGO Tech Rocket Companion (compositor-driven transform) -->
+  <div id="lego-rocket-stage" class="rocket-stage" aria-hidden="true">
+    <div id="lego-rocket" class="lego-rocket">
+      <div class="rocket-glow"></div>
+      <div class="rocket-nose">
+        <span class="nose-tip"></span>
+        <span class="nose-ring"></span>
+      </div>
+      <div class="rocket-body">
+        <div class="rocket-stud-row">
+          <span class="mini-stud"></span>
+          <span class="mini-stud"></span>
+        </div>
+        <div class="rocket-window">
+          <span class="window-shine"></span>
+        </div>
+        <div class="rocket-band"></div>
+        <div class="rocket-badge">HT</div>
+        <div class="rocket-stud-row rocket-stud-row--bottom">
+          <span class="mini-stud"></span>
+          <span class="mini-stud"></span>
+        </div>
+      </div>
+      <div class="rocket-fin rocket-fin--left"></div>
+      <div class="rocket-fin rocket-fin--right"></div>
+      <div class="rocket-booster rocket-booster--left"></div>
+      <div class="rocket-booster rocket-booster--right"></div>
+      <div class="rocket-nozzle"></div>
+      <div class="rocket-flame">
+        <span class="flame-brick flame-outer"></span>
+        <span class="flame-brick flame-mid"></span>
+        <span class="flame-brick flame-core"></span>
+      </div>
+      <div class="rocket-status-pill" id="rocket-status">READY</div>
+    </div>
+  </div>
 
-          <p class="hero-role" id="hero-role">Kỹ thuật Cơ Điện Tử · Tự động hóa & Hiệu chuẩn</p>
+  <!-- Curved Flight Path Indicator SVG (decorative background guide) -->
+  <svg class="flight-track-bg" viewBox="0 0 120 800" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M60 0 C20 140, 100 260, 60 400 C20 540, 100 660, 60 800" fill="none" stroke="rgba(138, 216, 255, 0.35)" stroke-width="4" stroke-dasharray="10 12" stroke-linecap="round"/>
+  </svg>
 
+  <main id="main-content" class="slideshow-world">
+    <!-- SLIDE 0: LAUNCHPAD (HERO) -->
+    <section id="launch" class="world-slide hero-slide" data-station="launch" data-rocket-state="launch" data-status-vi="BỆ PHÓNG · SẴN SÀNG" data-status-en="LAUNCHPAD · READY">
+      <div class="slide-container hero-grid">
+        <div class="hero-copy brick-panel brick-panel--cream">
+          <div class="eyebrow-brick">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="hero-eyebrow">SECTOR 01 · LEGO TECH LAUNCHPAD</span>
+          </div>
+
+          <p class="hero-greeting" id="hero-greeting">Xin chào, tôi là</p>
+          <h1 class="hero-title" id="hero-name">Đỗ Hữu Thiên</h1>
+          <p class="hero-role" id="hero-role">Kỹ thuật Cơ Điện Tử · Tự động hóa &amp; Hiệu chuẩn</p>
           <p class="hero-intro" id="hero-intro">
             Sinh viên ngành Kỹ thuật Cơ Điện Tử tại UTC2, tập trung vào tối ưu hóa quy trình, thiết kế cơ khí chính xác, lập trình nhúng và ứng dụng AI/Robotics vào môi trường hiệu chuẩn và sản xuất.
           </p>
 
-          <div class="hero-actions">
-            <a href="#projects" class="btn btn-primary" id="hero-cta-projects">
-              <i class="fas fa-compass" aria-hidden="true"></i>
-              <span data-i18n="hero.ctaProjects">Xem dự án</span>
-            </a>
-            <button type="button" class="btn btn-secondary" id="hero-cta-cv">
-              <i class="fas fa-download" aria-hidden="true"></i>
-              <span data-i18n="hero.ctaCv">Tải CV</span>
+          <div class="hero-cta-row">
+            <button type="button" class="brick-btn brick-btn--coral" data-jump="junction-1">
+              <span id="cta-launch">Khởi hành tên lửa</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+            <button type="button" id="cta-cv" class="brick-btn brick-btn--mint">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+              <span id="cta-cv-label">Tải CV</span>
             </button>
           </div>
 
-          <div class="hero-meta-row">
-            <div class="hero-socials">
-              <a href="https://www.linkedin.com/in/dhthiendp1/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="LinkedIn profile">
-                <i class="fab fa-linkedin-in" aria-hidden="true"></i>
-              </a>
-              <a href="mailto:dhthiendp1@gmail.com" class="social-link" aria-label="Send email">
-                <i class="fas fa-envelope" aria-hidden="true"></i>
-              </a>
-              <a href="https://github.com/dhthiendp1" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="GitHub profile">
-                <i class="fab fa-github" aria-hidden="true"></i>
-              </a>
-            </div>
-
-            <div class="hero-focus-chip">
-              <i class="fas fa-satellite" style="color: var(--accent-cyan-text);" aria-hidden="true"></i>
-              <div>
-                <span class="mono-label" id="hero-telemetry-role">Trọng tâm hiện tại</span>
-                <strong id="hero-current-focus">Micro Precision Calibration · Calibration Manager</strong>
-              </div>
+          <div class="hero-telemetry">
+            <div class="telemetry-chip">
+              <span class="chip-label" id="telemetry-role-label">Trọng tâm hiện tại</span>
+              <strong id="telemetry-focus">Micro Precision Calibration · Calibration Manager</strong>
             </div>
           </div>
         </div>
 
-        <!-- Hero Right: Orbital Calibration Rig + Optional Calibrate Signal -->
-        <div class="hero-visual-panel">
-          <div class="rig-top-bar">
-            <span class="rig-caption" id="rig-caption">ORBITAL CALIBRATION RIG · V1.0</span>
-            <button type="button" class="motion-btn" id="motion-toggle">
-              <i class="fas fa-pause" aria-hidden="true"></i>
-              <span id="motion-toggle-label">Tạm dừng chuyển động</span>
+        <div class="hero-visual">
+          <div class="launchpad-3d">
+            <div class="pad-tower pad-tower--left" aria-hidden="true"></div>
+            <div class="pad-tower pad-tower--right" aria-hidden="true"></div>
+            <div class="avatar-brick-frame">
+              <img src="assets/avatar.jpg" alt="Đỗ Hữu Thiên" width="300" height="300" fetchpriority="high" decoding="sync">
+              <div class="avatar-plate-caption">
+                <span class="stud-inline" aria-hidden="true"></span>
+                <span>UTC2 · MECHATRONICS</span>
+              </div>
+            </div>
+            <div class="pad-base" aria-hidden="true"></div>
+          </div>
+          <p class="scroll-cue" id="scroll-cue">
+            <span class="cue-arrow" aria-hidden="true">↓</span>
+            <span id="scroll-cue-text">Cuộn chuột để tên lửa bay tới ngã rẽ đầu tiên</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- JUNCTION 1: FIRST FORK (USER CHOOSES ROUTE) -->
+    <section id="junction-1" class="world-slide junction-slide" data-station="junction-1" data-rocket-state="fork-1" data-status-vi="NGÃ RẼ 1 · CHỌN HƯỚNG" data-status-en="FORK 1 · CHOOSE ROUTE">
+      <div class="slide-container">
+        <div class="section-head reveal-item">
+          <span class="kicker-brick kicker--butter" id="j1-kicker">NGÃ RẼ 01 · FLIGHT FORK</span>
+          <h2 id="j1-title">Tên lửa đã tới ngã rẽ! Bạn muốn bay hướng nào?</h2>
+          <p id="j1-subtitle">Chọn một bến đỗ bên dưới để bay thẳng tới đó, hoặc tiếp tục cuộn chuột để đi lần lượt qua cả thế giới LEGO.</p>
+        </div>
+
+        <div class="fork-board">
+          <button type="button" class="signpost-card signpost--mint reveal-item" data-jump="branch-solutions" data-branch="solutions">
+            <span class="sign-dir" aria-hidden="true">↖</span>
+            <span class="sign-code">TUYẾN A · MINT LAB</span>
+            <strong id="fork1-a-title">Giải pháp &amp; Hiệu chuẩn</strong>
+            <p id="fork1-a-desc">Calibration Manager, tối ưu quy trình theo mô hình Vấn đề → Giải pháp → Kết quả.</p>
+            <span class="sign-cta" id="fork1-a-cta">Bay tới Tuyến A →</span>
+          </button>
+
+          <button type="button" class="signpost-card signpost--sky reveal-item" data-jump="branch-projects" data-branch="projects">
+            <span class="sign-dir" aria-hidden="true">↑</span>
+            <span class="sign-code">TUYẾN B · SKY HANGAR</span>
+            <strong id="fork1-b-title">Dự án &amp; Robotics</strong>
+            <p id="fork1-b-desc">Smart Factory AI Cobot, Cánh tay robot 4 bậc tự do và mô hình 3D MEP/HVAC.</p>
+            <span class="sign-cta" id="fork1-b-cta">Bay tới Tuyến B →</span>
+          </button>
+
+          <button type="button" class="signpost-card signpost--lavender reveal-item" data-jump="branch-profile" data-branch="profile">
+            <span class="sign-dir" aria-hidden="true">↗</span>
+            <span class="sign-code">TUYẾN C · LAVENDER TOWER</span>
+            <strong id="fork1-c-title">Hồ sơ &amp; Thành tích</strong>
+            <p id="fork1-c-desc">Kinh nghiệm, học vấn UTC2, kỹ năng chuyên môn, 4 giải thưởng &amp; chứng chỉ.</p>
+            <span class="sign-cta" id="fork1-c-cta">Bay tới Tuyến C →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BRANCH A: SOLUTIONS & ABOUT -->
+    <section id="branch-solutions" class="world-slide branch-slide branch--mint" data-station="branch-solutions" data-rocket-state="branch-a" data-status-vi="TUYẾN A · MINT LAB" data-status-en="ROUTE A · MINT LAB">
+      <div class="slide-container">
+        <div class="section-head reveal-item">
+          <span class="kicker-brick kicker--mint" id="about-kicker">TUYẾN A · MISSION BRIEF</span>
+          <h2 id="about-title">Giới thiệu &amp; Giải pháp tối ưu</h2>
+          <p id="about-subtitle">Kết hợp tư duy cơ khí chính xác, tự động hóa và tối ưu vận hành (Operational Excellence).</p>
+        </div>
+
+        <div class="goal-grid">
+          <article class="lego-card lego-card--cream reveal-item">
+            <span class="card-tag tag--sky" id="short-term-badge">4–6 THÁNG</span>
+            <h3 id="short-term-title">Ngắn hạn (4–6 tháng)</h3>
+            <p id="short-term-body"></p>
+          </article>
+          <article class="lego-card lego-card--cream reveal-item">
+            <span class="card-tag tag--coral" id="long-term-badge">1–5 NĂM</span>
+            <h3 id="long-term-title">Dài hạn (1–5 năm)</h3>
+            <p id="long-term-body"></p>
+          </article>
+        </div>
+
+        <div class="subsection-bar reveal-item">
+          <h3 id="solutions-title">Calibration Manager &amp; Giải pháp tối ưu</h3>
+          <p class="privacy-note" id="solutions-note"></p>
+        </div>
+
+        <div id="solutions-grid" class="solutions-grid"></div>
+
+        <div class="branch-switch-bar reveal-item">
+          <span id="switch-from-a">Đang ở Tuyến A · Muốn rẽ sang hướng khác?</span>
+          <div class="switch-actions">
+            <button type="button" class="brick-btn brick-btn--sky brick-btn--sm" data-jump="branch-projects">Tuyến B · Dự án</button>
+            <button type="button" class="brick-btn brick-btn--lavender brick-btn--sm" data-jump="branch-profile">Tuyến C · Hồ sơ</button>
+            <button type="button" class="brick-btn brick-btn--butter brick-btn--sm" data-jump="junction-1">Quay lại Ngã rẽ 1</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BRANCH B: PROJECTS & ROBOTICS HANGAR -->
+    <section id="branch-projects" class="world-slide branch-slide branch--sky" data-station="branch-projects" data-rocket-state="branch-b" data-status-vi="TUYẾN B · SKY HANGAR" data-status-en="ROUTE B · SKY HANGAR">
+      <div class="slide-container">
+        <div class="section-head reveal-item">
+          <span class="kicker-brick kicker--sky" id="projects-kicker">TUYẾN B · SKY HANGAR</span>
+          <h2 id="projects-title">Dự án tiêu biểu</h2>
+          <p id="projects-subtitle">Các dự án thực tế, cuộc thi kỹ thuật và nghiên cứu khoa học.</p>
+        </div>
+
+        <div id="projects-grid" class="projects-grid"></div>
+
+        <div class="branch-switch-bar reveal-item">
+          <span id="switch-from-b">Đang ở Tuyến B · Muốn rẽ sang hướng khác?</span>
+          <div class="switch-actions">
+            <button type="button" class="brick-btn brick-btn--mint brick-btn--sm" data-jump="branch-solutions">Tuyến A · Giải pháp</button>
+            <button type="button" class="brick-btn brick-btn--lavender brick-btn--sm" data-jump="branch-profile">Tuyến C · Hồ sơ</button>
+            <button type="button" class="brick-btn brick-btn--butter brick-btn--sm" data-jump="junction-1">Quay lại Ngã rẽ 1</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BRANCH C: PROFILE, SKILLS, AWARDS & CERTS -->
+    <section id="branch-profile" class="world-slide branch-slide branch--lavender" data-station="branch-profile" data-rocket-state="branch-c" data-status-vi="TUYẾN C · LAVENDER TOWER" data-status-en="ROUTE C · LAVENDER TOWER">
+      <div class="slide-container">
+        <div class="section-head reveal-item">
+          <span class="kicker-brick kicker--lavender" id="profile-kicker">TUYẾN C · LAVENDER TOWER</span>
+          <h2 id="profile-title">Kinh nghiệm, Kỹ năng &amp; Thành tích</h2>
+          <p id="profile-subtitle">Lộ trình thực tế, nền tảng đào tạo kỹ thuật và các cột mốc đã xác thực.</p>
+        </div>
+
+        <div class="split-2">
+          <div class="stack-col">
+            <h3 class="col-heading" id="exp-heading">Kinh nghiệm làm việc</h3>
+            <div id="experience-list" class="stack-list"></div>
+          </div>
+          <div class="stack-col">
+            <h3 class="col-heading" id="edu-heading">Học vấn</h3>
+            <div id="education-list" class="stack-list"></div>
+          </div>
+        </div>
+
+        <div class="subsection-bar reveal-item">
+          <h3 id="skills-heading">Kỹ năng chuyên môn</h3>
+          <p id="skills-subtitle"></p>
+        </div>
+        <div id="skills-grid" class="skills-grid"></div>
+
+        <div class="subsection-bar reveal-item">
+          <h3 id="awards-heading">Giải thưởng &amp; Thành tích</h3>
+          <p id="certs-subtitle"></p>
+        </div>
+        <div id="awards-grid" class="awards-grid"></div>
+
+        <div class="subsection-bar reveal-item">
+          <h3 id="certs-heading">Chứng chỉ</h3>
+        </div>
+        <div id="certs-grid" class="certs-grid"></div>
+
+        <div class="subsection-bar reveal-item">
+          <h3 id="gallery-heading">Gallery ảnh làm việc &amp; chứng chỉ thực tế</h3>
+          <p class="privacy-note" id="gallery-note"></p>
+        </div>
+        <div id="gallery-grid" class="gallery-grid"></div>
+      </div>
+    </section>
+
+    <!-- JUNCTION 2: SECOND FORK -->
+    <section id="junction-2" class="world-slide junction-slide" data-station="junction-2" data-rocket-state="fork-2" data-status-vi="NGÃ RẼ 2 · ĐI TIẾP" data-status-en="FORK 2 · NEXT STOP">
+      <div class="slide-container">
+        <div class="section-head reveal-item">
+          <span class="kicker-brick kicker--coral" id="j2-kicker">NGÃ RẼ 02 · ORBITAL JUNCTION</span>
+          <h2 id="j2-title">Bạn muốn rẽ lại trạm nào hay hạ cánh ở Trạm Liên hệ?</h2>
+          <p id="j2-subtitle">Mỗi chuyến bay đều mở — chọn nhanh hướng bay hoặc cuộn nhẹ xuống để kết nối trực tiếp.</p>
+        </div>
+
+        <div class="fork-board fork-board--compact">
+          <button type="button" class="signpost-card signpost--butter reveal-item" data-jump="launch">
+            <span class="sign-dir" aria-hidden="true">↺</span>
+            <span class="sign-code">QUAY VỀ</span>
+            <strong id="fork2-home">Bệ phóng đầu tiên</strong>
+            <span class="sign-cta">↑ launch</span>
+          </button>
+          <button type="button" class="signpost-card signpost--sky reveal-item" data-jump="branch-projects">
+            <span class="sign-dir" aria-hidden="true">←</span>
+            <span class="sign-code">XEM LẠI</span>
+            <strong id="fork2-projects">Sky Hangar · Dự án</strong>
+            <span class="sign-cta">↗ projects</span>
+          </button>
+          <button type="button" class="signpost-card signpost--coral reveal-item" data-jump="comms-dock">
+            <span class="sign-dir" aria-hidden="true">↘</span>
+            <span class="sign-code">ĐÍCH ĐẾN</span>
+            <strong id="fork2-contact">Trạm Liên hệ</strong>
+            <span class="sign-cta">→ connect</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL STATION: COMMS DOCK (CONTACT) -->
+    <section id="comms-dock" class="world-slide comms-slide" data-station="comms-dock" data-rocket-state="dock" data-status-vi="HẠ CÁNH · TRẠM LIÊN HỆ" data-status-en="DOCKED · COMMS">
+      <div class="slide-container">
+        <div class="comms-panel brick-panel brick-panel--cream reveal-item">
+          <span class="kicker-brick kicker--coral" id="contact-kicker">TRẠM CUỐI · COMMS DOCK</span>
+          <h2 id="contact-title">Liên hệ</h2>
+          <p id="contact-subtitle">Kết nối trao đổi về cơ hội hợp tác, kỹ thuật cơ điện tử, tự động hóa hoặc tối ưu quy trình.</p>
+
+          <div id="contact-grid" class="contact-grid"></div>
+
+          <div class="comms-footer-row">
+            <span id="contact-copyright">© 2026 Đỗ Hữu Thiên · LEGO Tech Rocket Portfolio</span>
+            <button type="button" class="brick-btn brick-btn--coral brick-btn--sm" data-jump="launch">
+              ↑ <span id="back-top-label">Bay về bệ phóng</span>
             </button>
           </div>
-
-          <div class="orbital-stage" id="orbital-stage" aria-label="Animated orbital calibration planet graphic">
-            <svg class="orbital-svg" viewBox="0 0 400 400" role="img" aria-hidden="true">
-              <defs>
-                <linearGradient id="orbitCyanViolet" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.9"/>
-                  <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.45"/>
-                  <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.85"/>
-                </linearGradient>
-                <radialGradient id="planetHalo" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.28"/>
-                  <stop offset="65%" stop-color="#8b5cf6" stop-opacity="0.1"/>
-                  <stop offset="100%" stop-color="#040915" stop-opacity="0"/>
-                </radialGradient>
-              </defs>
-
-              <!-- Soft nebula glow -->
-              <circle cx="200" cy="200" r="170" fill="url(#planetHalo)"/>
-
-              <!-- Outer calibrated scale ring -->
-              <circle cx="200" cy="200" r="168" fill="none" stroke="rgba(148,197,255,0.22)" stroke-width="1"/>
-              <g id="tick-scale" class="spin-slow"></g>
-
-              <!-- Sweeping calibration arc -->
-              <path class="sweep-arc" d="M 200 32 A 168 168 0 0 1 346 116" fill="none" stroke="url(#orbitCyanViolet)" stroke-width="3" stroke-linecap="round"/>
-
-              <!-- Secondary dashed meridian ring -->
-              <circle cx="200" cy="200" r="134" fill="none" stroke="rgba(139,92,246,0.34)" stroke-width="1.2" stroke-dasharray="6 9" class="spin-reverse"/>
-
-              <!-- Tilted elliptical orbits -->
-              <g transform="rotate(-22 200 200)">
-                <ellipse cx="200" cy="200" rx="158" ry="58" fill="none" stroke="rgba(34,211,238,0.45)" stroke-width="1.4"/>
-              </g>
-              <g transform="rotate(28 200 200)">
-                <ellipse cx="200" cy="200" rx="146" ry="50" fill="none" stroke="rgba(139,92,246,0.38)" stroke-width="1.2"/>
-              </g>
-
-              <!-- Orbiting telemetry light nodes -->
-              <g class="orbit-node orbit-node-a">
-                <circle cx="200" cy="32" r="5" fill="#22d3ee"/>
-                <circle cx="200" cy="32" r="10" fill="rgba(34,211,238,0.25)"/>
-              </g>
-              <g class="orbit-node orbit-node-b">
-                <circle cx="334" cy="200" r="4" fill="#c4b5fd"/>
-                <circle cx="334" cy="200" r="8" fill="rgba(139,92,246,0.25)"/>
-              </g>
-
-              <!-- Coordinate crosshairs -->
-              <line x1="200" y1="14" x2="200" y2="52" stroke="rgba(34,211,238,0.55)" stroke-width="1.2"/>
-              <line x1="200" y1="348" x2="200" y2="386" stroke="rgba(34,211,238,0.55)" stroke-width="1.2"/>
-              <line x1="14" y1="200" x2="52" y2="200" stroke="rgba(34,211,238,0.55)" stroke-width="1.2"/>
-              <line x1="348" y1="200" x2="386" y2="200" stroke="rgba(34,211,238,0.55)" stroke-width="1.2"/>
-              <text x="200" y="10" text-anchor="middle" fill="rgba(148,197,255,0.7)" font-family="JetBrains Mono, monospace" font-size="9">000°</text>
-              <text x="200" y="398" text-anchor="middle" fill="rgba(148,197,255,0.7)" font-family="JetBrains Mono, monospace" font-size="9">180°</text>
-            </svg>
-
-            <!-- Central Planet Core (real portrait) -->
-            <div class="planet-avatar-core">
-              <img src="assets/avatar.jpg" alt="Đỗ Hữu Thiên" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid'">
-              <div class="planet-avatar-fallback" aria-hidden="true">
-                <i class="fas fa-user-astronaut"></i>
-              </div>
-            </div>
-          </div>
-
-          <!-- Optional Calibrate Signal Mini-Interaction -->
-          <div class="signal-card" id="signal-lab">
-            <div class="signal-head">
-              <div class="signal-title-wrap">
-                <div class="signal-title">
-                  <i class="fas fa-wave-square" style="color: var(--accent-cyan-text);" aria-hidden="true"></i>
-                  <span id="signal-title">Calibrate Signal</span>
-                </div>
-                <p class="signal-subtitle" id="signal-subtitle">Tương tác tùy chọn — kéo thanh tinh chỉnh để đưa tín hiệu vào vùng chuẩn.</p>
-              </div>
-              <span class="signal-badge drifting" id="signal-status" role="status" aria-live="polite">DRIFT · LỆCH CHUẨN</span>
-            </div>
-
-            <div class="signal-scope" aria-hidden="true">
-              <svg viewBox="0 0 360 68" preserveAspectRatio="none">
-                <!-- Tolerance band -->
-                <rect x="0" y="22" width="360" height="24" fill="rgba(34,211,238,0.09)"/>
-                <line x1="0" y1="34" x2="360" y2="34" stroke="rgba(148,197,255,0.35)" stroke-width="1" stroke-dasharray="4 5"/>
-                <!-- Target reference waveform -->
-                <path id="signal-ref-path" fill="none" stroke="rgba(52,211,153,0.45)" stroke-width="1.5" stroke-dasharray="3 4"/>
-                <!-- Adjustable signal waveform -->
-                <path id="signal-live-path" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round"/>
-              </svg>
-            </div>
-
-            <div class="signal-controls">
-              <label for="signal-slider" class="sr-only" id="signal-slider-label">Độ lệch pha tín hiệu (Offset)</label>
-              <div class="signal-slider-row">
-                <input type="range" id="signal-slider" class="signal-slider" min="-1" max="1" step="0.01" value="0.42">
-                <span class="signal-readout" id="signal-readout">+0.42</span>
-              </div>
-              <div class="signal-footer">
-                <span id="signal-nominal">Vùng chuẩn: ±0.08</span>
-                <div class="signal-btn-group">
-                  <button type="button" class="btn btn-secondary btn-sm" id="signal-snap-btn">Căn chuẩn</button>
-                  <button type="button" class="btn btn-secondary btn-sm" id="signal-reset-btn">Đặt lại</button>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
-      </div>
-    </section>
-
-    <!-- About / Mission Brief -->
-    <section id="about" class="section">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-kicker" id="about-kicker">01 · MISSION BRIEF</span>
-          <h2 class="section-title" id="about-title">Giới thiệu & Định hướng</h2>
-          <p class="section-subtitle" id="about-subtitle"></p>
-        </div>
-
-        <div class="bento-2" id="about-grid"></div>
-      </div>
-    </section>
-
-    <!-- Micro Precision Calibration & Calibration Manager Solutions -->
-    <section id="solutions" class="section">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-kicker" id="solutions-kicker">02 · MICRO PRECISION CALIBRATION</span>
-          <h2 class="section-title" id="solutions-title">Calibration Manager & Giải pháp tối ưu</h2>
-          <p class="section-subtitle" id="solutions-subtitle"></p>
-        </div>
-
-        <div class="privacy-banner" role="note">
-          <i class="fas fa-shield-alt" aria-hidden="true"></i>
-          <span id="solutions-privacy-note"></span>
-        </div>
-
-        <div class="bento-3" id="solutions-grid"></div>
-      </div>
-    </section>
-
-    <!-- Projects -->
-    <section id="projects" class="section">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-kicker" id="projects-kicker">03 · ENGINEERING ARCHIVE</span>
-          <h2 class="section-title" id="projects-title">Dự án tiêu biểu</h2>
-          <p class="section-subtitle" id="projects-subtitle"></p>
-        </div>
-
-        <div class="projects-stack" id="projects-stack"></div>
-      </div>
-    </section>
-
-    <!-- Experience & Education -->
-    <section id="experience" class="section">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-kicker" id="experience-kicker">04 · FLIGHT LOG</span>
-          <h2 class="section-title" id="experience-title">Kinh nghiệm & Học vấn</h2>
-          <p class="section-subtitle" id="experience-subtitle"></p>
-        </div>
-
-        <div class="bento-2">
-          <div class="surface-card bento-card">
-            <h3 class="card-title" style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
-              <i class="fas fa-briefcase" style="color:var(--accent-cyan-text);" aria-hidden="true"></i>
-              <span id="exp-heading">Kinh nghiệm làm việc</span>
-            </h3>
-            <div class="timeline" id="experience-timeline"></div>
-          </div>
-
-          <div class="surface-card bento-card">
-            <h3 class="card-title" style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
-              <i class="fas fa-graduation-cap" style="color:var(--accent-nebula-text);" aria-hidden="true"></i>
-              <span id="edu-heading">Học vấn</span>
-            </h3>
-            <div class="timeline" id="education-timeline"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Skills -->
-    <section id="skills" class="section">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-kicker" id="skills-kicker">05 · INSTRUMENTATION</span>
-          <h2 class="section-title" id="skills-title">Kỹ năng chuyên môn</h2>
-          <p class="section-subtitle" id="skills-subtitle"></p>
-        </div>
-
-        <div class="bento-3" id="skills-grid"></div>
-      </div>
-    </section>
-
-    <!-- Certifications, Awards & Lab Gallery -->
-    <section id="certifications" class="section">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-kicker" id="certs-kicker">06 · VERIFIED RECORDS</span>
-          <h2 class="section-title" id="certs-title">Chứng chỉ & Giải thưởng</h2>
-          <p class="section-subtitle" id="certs-subtitle"></p>
-        </div>
-
-        <h3 class="card-title" id="awards-heading" style="margin-bottom:16px;">Giải thưởng & Thành tích</h3>
-        <div class="award-grid" id="awards-grid" style="margin-bottom:36px;"></div>
-
-        <h3 class="card-title" id="certs-heading" style="margin-bottom:16px;">Chứng chỉ</h3>
-        <div class="cert-grid" id="certs-grid" style="margin-bottom:36px;"></div>
-
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:14px;">
-          <h3 class="card-title" id="gallery-heading" style="margin:0;">Gallery ảnh làm việc & chứng chỉ thực tế</h3>
-          <span class="tag-subtle" id="gallery-note"></span>
-        </div>
-        <div class="gallery-grid" id="gallery-grid"></div>
       </div>
     </section>
   </main>
 
-  <!-- Contact Footer -->
-  <footer id="contact" class="contact-section">
-    <div class="container">
-      <div class="surface-card contact-card">
-        <div>
-          <span class="section-kicker" id="contact-kicker">07 · COMMS LINK</span>
-          <h2 class="section-title" id="contact-title" style="margin-top:8px;">Liên hệ</h2>
-          <p class="section-subtitle" id="contact-subtitle" style="margin-top:10px;"></p>
-
-          <div class="contact-info-list" id="contact-info-list"></div>
-        </div>
-
-        <div class="contact-actions">
-          <div class="hero-socials">
-            <a href="https://www.linkedin.com/in/dhthiendp1/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="LinkedIn">
-              <i class="fab fa-linkedin-in" aria-hidden="true"></i>
-            </a>
-            <a href="mailto:dhthiendp1@gmail.com" class="social-link" aria-label="Email">
-              <i class="fas fa-envelope" aria-hidden="true"></i>
-            </a>
-            <a href="https://github.com/dhthiendp1" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="GitHub">
-              <i class="fab fa-github" aria-hidden="true"></i>
-            </a>
-          </div>
-          <a href="#home" class="btn btn-secondary btn-sm">
-            <i class="fas fa-arrow-up" aria-hidden="true"></i>
-            <span>Back to top</span>
-          </a>
-        </div>
-      </div>
-
-      <div class="footer-bottom">
-        <span id="footer-copyright">© 2026 Đỗ Hữu Thiên · Space Calibration Lab</span>
-        <span class="tag-subtle">GitHub Pages · Vanilla HTML / CSS / JS</span>
-      </div>
+  <!-- Native HTML Dialog Lightbox (light-dismiss, Esc, focus containment built-in) -->
+  <dialog id="lightbox" class="lego-dialog" closedby="any" aria-labelledby="lightbox-title">
+    <div class="dialog-chrome">
+      <h2 id="lightbox-title" class="dialog-title">Xem ảnh</h2>
+      <form method="dialog">
+        <button type="submit" class="brick-btn brick-btn--coral brick-btn--sm" id="lightbox-close" autofocus>Đóng</button>
+      </form>
     </div>
-  </footer>
-
-  <!-- Back to top -->
-  <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">
-    <i class="fas fa-arrow-up" aria-hidden="true"></i>
-  </button>
-
-  <!-- Native Lightbox Dialog -->
-  <dialog class="lightbox-dialog" id="lightbox-dialog" aria-labelledby="lightbox-title">
-    <div class="lightbox-header">
-      <p class="lightbox-title" id="lightbox-title">Image preview</p>
-      <button type="button" class="btn btn-secondary btn-sm" id="lightbox-close-btn">
-        <i class="fas fa-times" aria-hidden="true"></i>
-        <span id="lightbox-close-label">Đóng</span>
-      </button>
-    </div>
-    <div class="lightbox-media">
+    <figure class="dialog-figure">
       <img id="lightbox-img" src="" alt="">
-    </div>
-    <div class="lightbox-footer">
-      <span id="lightbox-counter">1 / 1</span>
-      <div style="display:flex;gap:8px;">
-        <button type="button" class="btn btn-secondary btn-sm" id="lightbox-prev-btn">
-          <i class="fas fa-chevron-left" aria-hidden="true"></i>
-          <span id="lightbox-prev-label">Ảnh trước</span>
-        </button>
-        <button type="button" class="btn btn-secondary btn-sm" id="lightbox-next-btn">
-          <span id="lightbox-next-label">Ảnh sau</span>
-          <i class="fas fa-chevron-right" aria-hidden="true"></i>
-        </button>
-      </div>
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+    <div class="dialog-controls">
+      <button type="button" class="brick-btn brick-btn--butter brick-btn--sm" id="lightbox-prev">← Ảnh trước</button>
+      <span id="lightbox-counter" class="dialog-counter">1 / 1</span>
+      <button type="button" class="brick-btn brick-btn--sky brick-btn--sm" id="lightbox-next">Ảnh sau →</button>
     </div>
   </dialog>
 
-  <script src="data/portfolio-data.js"></script>
-  <script src="script.js"></script>
+  <div id="toast" class="brick-toast" role="status" aria-live="polite"></div>
+
+  <script src="data/portfolio-data.js" defer></script>
+  <script src="script.js" defer></script>
 </body>
 </html>
