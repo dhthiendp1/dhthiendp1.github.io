@@ -1,0 +1,9 @@
+{
+  "install": "command -v python3 >/dev/null && command -v node >/dev/null && node --check script.js",
+  "terminals": [
+    {
+      "name": "preview",
+      "command": "python3 -m http.server 8000"
+    }
+  ]
+}
